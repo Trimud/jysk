@@ -17,3 +17,11 @@ Claude Code auto-memory is off for this repo. Project memory lives in the `gbrai
 - Save a user correction, a confirmed approach or a non-obvious fact with `remember` (`fact`, `provenance` with the date, `entity: "jysk"`). Don't save what the code, this file or git history already records.
 - Never write memory files under `~/.claude/projects/`.
 - If the `gbrain` tools aren't available (Codex, cloud sessions), say so and carry on without memory.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
