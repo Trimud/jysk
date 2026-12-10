@@ -58,8 +58,7 @@ async function askOnce(list: string[]) {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "openai/gpt-oss-120b",
-      reasoning_effort: "medium",
+      model: "zai-org/GLM-5.3-Flash",
       response_format: { type: "json_object" },
       max_tokens: 8000,
       temperature: 0.2,

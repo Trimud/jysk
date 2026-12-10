@@ -4,9 +4,9 @@ const BASE = "https://api.together.xyz/v1";
 
 export const MODELS = {
   // laying out a scanned manual: the strongest reasoning we can afford per scan
-  plan: list(process.env.TOGETHER_PLAN_MODEL, "openai/gpt-oss-120b,zai-org/GLM-5.3-Flash,Qwen/Qwen3.7-Plus"),
+  plan: list(process.env.TOGETHER_PLAN_MODEL, "zai-org/GLM-5.3-Flash,Qwen/Qwen3.7-Plus"),
   // product lookups and the "Stuck?" chat: cheap and quick
-  text: list(process.env.TOGETHER_TEXT_MODEL, "openai/gpt-oss-120b,zai-org/GLM-5.3-Flash,Qwen/Qwen3.8-Flash"),
+  text: list(process.env.TOGETHER_TEXT_MODEL, "zai-org/GLM-5.3-Flash,Qwen/Qwen3.8-Flash"),
   // box labels and loose parts
   vision: list(process.env.TOGETHER_VISION_MODEL, "nvidia/NVIDIA-Nemotron-3.5-Super-VL,MiniMaxAI/MiniMax-M3,Qwen/Qwen3.5-9B"),
   // reading manual pages, where small print matters most
@@ -50,7 +50,6 @@ export async function chat(o: ChatOpts): Promise<{ res: Response; model: string 
   if (!key) throw new TogetherError("missing key", 401);
   let lastErr: TogetherError | null = null;
   for (const model of o.models.map((m) => m.trim()).filter(Boolean)) {
-    const reasoning = model.includes("gpt-oss") ? { reasoning_effort: o.reasoning ?? "low" } : {};
     for (const withExtras of [true, false]) {
       const body = {
         model,
@@ -59,7 +58,6 @@ export async function chat(o: ChatOpts): Promise<{ res: Response; model: string 
         temperature: o.temperature ?? 0.3,
         stream: !!o.stream,
         ...(o.json && withExtras ? { response_format: { type: "json_object" } } : {}),
-        ...(withExtras ? reasoning : {}),
       };
       let res: Response;
       try {
