@@ -34,9 +34,10 @@ export function buildModular(b: PlanBuilder, s: ProductSpec) {
   const drawersIn = (c: number) => slots.filter(([cc]) => cc === c).length;
 
   /* ---------- dividers ---------- */
-  const divT = cols > 1 ? b.part("Divider", [t, innerH, D - 4]) : "";
+  const inner = f.inner();
+  const divT = cols > 1 ? b.part("Divider", [t, innerH, inner.d]) : "";
   const divX = (c: number) => -W / 2 + t + (c + 1) * colW + c * t + t / 2;
-  const dividers = Array.from({ length: cols - 1 }, (_, c) => b.place(divT, [divX(c), t + innerH / 2, -2]));
+  const dividers = Array.from({ length: cols - 1 }, (_, c) => b.place(divT, [divX(c), t + innerH / 2, inner.z]));
 
   /* ---------- drawers ---------- */
   const runLen = Math.round((D - 60) / 10) * 10;
@@ -154,7 +155,6 @@ export function buildModular(b: PlanBuilder, s: ProductSpec) {
   }
   f.otherSide();
   f.cams();
-  f.backSteps();
   f.standUp();
 
   if (shelves.length) {
@@ -243,5 +243,5 @@ export function buildModular(b: PlanBuilder, s: ProductSpec) {
 
   f.anchor(f.top, H);
   const last = b.steps[b.steps.length - 1];
-  last.detail = "Chests of drawers can tip over if they're not fixed. Wall screws aren't included: pick ones made for your wall.";
+  last.detail = "Chests of drawers can tip over if they're not fixed. " + last.detail;
 }

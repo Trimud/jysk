@@ -104,7 +104,7 @@ const MAT_COLOR: Record<string, THREE.Color> = {
   glass: FACE.glass,
 };
 
-export function partDrawable(p: PartType, holes: Hole[]) {
+export function partDrawable(p: PartType, holes: Hole[], grooves: { a: Vec3; b: Vec3 }[] = []) {
   const d = new Drawable();
   const [sx, sy, sz] = p.size;
   const color = MAT_COLOR[p.material] ?? FACE.board;
@@ -145,8 +145,9 @@ export function partDrawable(p: PartType, holes: Hole[]) {
   // a hole is drawn only where it sits on the part: one recorded off it would float in the air
   const near = (h: Hole) => h.p.every((v, i) => Math.abs(v) <= p.size[i] / 2 + 3);
   holes = holes.filter(near);
+  // each hole's ring, and a hardboard panel's groove or rebate (its outline on the faces), in one set of thin lines
+  const pts: number[] = grooves.flatMap(({ a, b }) => [...a, ...b]);
   if (holes.length) {
-    const pts: number[] = [];
     const seg = 14;
     const n = new THREE.Vector3();
     const a = new THREE.Vector3();
@@ -169,6 +170,8 @@ export function partDrawable(p: PartType, holes: Hole[]) {
         );
       }
     }
+  }
+  if (pts.length) {
     const g = new LineSegmentsGeometry();
     g.setPositions(pts);
     const lm = lineMaterial(1);
@@ -648,6 +651,16 @@ export function hwDrawable({ kind, len, dia, flush = false, roller, form, drive 
       addSolid(d, `cn:${len}:${dia}`, () => new THREE.BoxGeometry(len, 2, dia), metal, { position: [0, 1, 0] });
       break;
     case "clip":
+      if (form === "latch") {
+        // a push latch, len long along local z: its flange on the face (dia across, a screw hole either side of the
+        // origin, 25 apart), the body under it from 40 behind the origin, and the plunger out of its +z end, which the
+        // shut door presses
+        addSolid(d, `clip:latch:fl:${dia}`, () => new THREE.BoxGeometry(dia, 2, 16), plastic, { position: [0, 1, 0] });
+        for (const x of [-12.5, 12.5]) addSolid(d, "clip:latch:hole", cyl(2.2, 0.3, 12), plastic, { position: [x, 2.15, 0] });
+        addSolid(d, `clip:latch:body:${len}`, () => new THREE.BoxGeometry(14, 12, len), plastic, { position: [0, 8, len / 2 - 40] });
+        addSolid(d, "clip:latch:tip", cyl(4, 6, 14), plastic, { hull: "cyl", position: [0, 8, len - 37], rotation: [Math.PI / 2, 0, 0] });
+        break;
+      }
       if (form === "sleeve") {
         // half a split sleeve round a pole, its origin on the pole's axis: a half tube (inner radius dia / 2 - 2), len
         // tall along local x, a little wider at its +x end, on the +y side

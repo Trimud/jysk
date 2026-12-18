@@ -4,8 +4,11 @@ import { HW, PlanBuilder, type FitOpts } from "./builder";
 /**
  * Shared carcass used by bookcases, chests and wardrobes:
  * two full-height sides with bolts and dowels, horizontal panels with cam locks between them,
- * optional plinth and a nailed fibreboard back.
+ * optional plinth and a fibreboard back slid into grooves in the sides, the top and the bottom (GIN in from their back
+ * edges, GD deep) before the second side goes on, as most JYSK carcasses are made.
  */
+const GIN = 10, GD = 8;
+const BACK_IN = GIN + 3; // how far in from the back edge an inner panel stops, in front of the back
 export interface FrameOpts {
   W: number;
   H: number;
@@ -62,6 +65,13 @@ export class FrameKit {
     const { D } = this.o;
     return D >= 300 ? D / 2 - 50 : D / 2 - 36;
   }
+  /** A panel standing or lying between the sides: its depth and centre z, `front` short of the front edge and in front
+   *  of the back. */
+  inner(front = 4) {
+    const { D, back } = this.o;
+    const zb = -D / 2 + (back ? BACK_IN : 0);
+    return { d: D / 2 - front - zb, z: (zb + D / 2 - front) / 2 };
+  }
   get zd() {
     const { D } = this.o;
     return Math.max(D / 2 - 110, 26);
@@ -92,9 +102,10 @@ export class FrameKit {
     if (!o.rails) this.joints.push({ key: this.top, y: H - t / 2, camDir: 1, face: H - t });
     this.joints.push({ key: this.bottom, y: base + t / 2, camDir: -1, face: base + t });
     if (o.fixed.length) {
-      const fxT = b.part(o.names?.fixed ?? "Fixed shelf", [iw, t, D - 4]);
+      const inner = this.inner();
+      const fxT = b.part(o.names?.fixed ?? "Fixed shelf", [iw, t, inner.d]);
       for (const y of o.fixed) {
-        const k = b.place(fxT, [0, y, -2]);
+        const k = b.place(fxT, [0, y, inner.z]);
         this.fixed.push(k);
         this.joints.push({ key: k, y, camDir: 1, face: y - t / 2 });
       }
@@ -104,9 +115,10 @@ export class FrameKit {
       this.plinth = b.place(plT, [0, base / 2, D / 2 - t / 2 - 12]);
     }
     if (o.back) {
-      const bh = H - 4;
-      const bkT = b.part("Back panel", [W - 4, bh, 3], { material: "fiber" });
-      this.backPanel = b.place(bkT, [0, H / 2, -D / 2 - 1.5]);
+      // in the grooves: GD into each side, under the top (or its back rail) and into the bottom
+      const ih = H - base - 2 * t;
+      const bkT = b.part("Back panel", [iw + 2 * GD, ih + 2 * GD, 3], { material: "fiber" });
+      this.backPanel = b.place(bkT, [0, base + t + ih / 2, -D / 2 + GIN + 1.5]);
     }
 
     // shelf pin hole rows
@@ -184,6 +196,16 @@ export class FrameKit {
 
   otherSide(people: 1 | 2 = 1) {
     const { b } = this;
+    if (this.backPanel)
+      b.step(
+        {
+          title: "Slide the back panel in",
+          detail: "From the open side, along the grooves in the top and the bottom, until it sits in the side's groove. Smooth side to the front.",
+          pose: this.pose,
+          kind: "join",
+        },
+        () => b.add(this.backPanel!, [this.o.W + 200, 0, 0]),
+      );
     b.step(
       {
         title: "Add the other side",
@@ -234,68 +256,10 @@ export class FrameKit {
     );
   }
 
-  backSteps() {
-    if (!this.backPanel) return;
-    const { b, o } = this;
-    const { W, H, D, t, base } = o;
-    const big = H > 1100 || W > 1000;
-    b.step(
-      {
-        title: "Turn it face down",
-        detail: big ? "Lift it together and lay it on the box." : "Lay it on the flattened box so the front doesn't scratch.",
-        pose: "-z",
-        kind: "flip",
-        people: big ? 2 : 1,
-        warnings: big ? ["two", "floor"] : ["floor"],
-      },
-      () => {},
-    );
-    b.step(
-      {
-        title: "Check that it's square",
-        detail: "Measure both diagonals. Push the corners gently until they match.",
-        tools: ["tape"],
-        pose: "-z",
-        kind: "square",
-        check: "square",
-        warnings: ["square"],
-      },
-      () => {},
-    );
-    b.step(
-      {
-        title: "Nail on the back panel",
-        detail: "Start at the corners, then work along the edges.",
-        tools: ["hammer"],
-        pose: "-z",
-        kind: "nails",
-      },
-      () => {
-        b.add(this.backPanel!, [0, 0, -340]);
-        b.then(0.25);
-        const z = -D / 2 - 3;
-        const list: Parameters<PlanBuilder["fits"]>[1] = [];
-        const pts = (a: number, c: number, n: number) => Array.from({ length: n }, (_, i) => a + ((c - a) * i) / Math.max(1, n - 1));
-        // sides
-        const ny = Math.max(3, Math.round(H / 170));
-        for (const [i, s] of this.sides.entries()) {
-          const x = (i === 0 ? -1 : 1) * (W / 2 - t / 2);
-          for (const y of pts(base + 30, H - 30, ny)) list.push({ on: s, at: [x, y, z], dir: [0, 0, 1], hole: false });
-        }
-        const nx = Math.max(2, Math.round((W - 2 * t) / 180));
-        for (const j of this.joints) {
-          if (j.front) continue;
-          for (const x of pts(-W / 2 + t + 40, W / 2 - t - 40, nx)) list.push({ on: j.key, at: [x, j.y, z], dir: [0, 0, 1], hole: false });
-        }
-        // corners first
-        list.sort((a, b2) => Math.abs(b2.at[0]) + Math.abs(b2.at[1] - H / 2) - (Math.abs(a.at[0]) + Math.abs(a.at[1] - H / 2)));
-        b.fits(HW.nail, list, Math.min(0.05, 2.2 / list.length));
-      },
-    );
-  }
-
   standUp() {
     const { b, o } = this;
+    // built standing (its back slides in, nothing to nail lying down): no need
+    if (!o.lying) return;
     const big = o.H > 1000;
     b.step(
       {
@@ -363,12 +327,12 @@ export class FrameKit {
   }
 
   anchor(top = this.top, ySurface = this.o.H, tools: ToolId[] = ["drill", "screwdriver", "pencil"]) {
-    anchorStep(this.b, { W: this.o.W, D: this.o.D, top, y: ySurface, backZ: -this.o.D / 2 - (this.backPanel ? 3 : 0), tools });
+    anchorStep(this.b, { W: this.o.W, D: this.o.D, top, y: ySurface, backZ: -this.o.D / 2, tools });
   }
 
   /** Wall cabinets and wall shelves: the last step hangs them up. */
   hang() {
-    anchorStep(this.b, { W: this.o.W, D: this.o.D, top: this.top, y: this.o.H, backZ: -this.o.D / 2 - (this.backPanel ? 3 : 0), tools: ["drill", "screwdriver", "pencil", "level"], hang: true });
+    anchorStep(this.b, { W: this.o.W, D: this.o.D, top: this.top, y: this.o.H, backZ: -this.o.D / 2, tools: ["drill", "screwdriver", "pencil", "level"], hang: true });
   }
 }
 
@@ -377,14 +341,15 @@ export function anchorStep(
   o: { W: number; D: number; top: string; y: number; backZ: number; tools?: ToolId[]; severe?: boolean; hang?: boolean },
 ) {
   const xs = o.W > 1000 ? [-o.W / 3, o.W / 3] : [0];
+  const s = xs.length > 1 ? "s" : "";
+  // the order the manuals draw: mark through the brackets, move it away, drill and plug the bare wall, put it back, screw
+  const order = o.hang
+    ? `Screw the bracket${s} to it. Hold it level where it goes and mark through the bracket${s}, take it down, drill and plug the hole${s}, then hold it back up and screw the bracket${s} to the wall.`
+    : `Screw the bracket${s} to it. Push it against the wall and mark through the bracket${s}, move it away, drill and plug the hole${s}, then push it back and screw the bracket${s} to the wall.`;
   b.step(
     {
       title: o.hang ? "Hang it on the wall" : "Fix it to the wall",
-      detail: o.hang
-        ? "Mark the height with a level first. Wall screws aren't included: pick ones made for your wall."
-        : o.severe
-          ? "Furniture like this can tip over if it isn't fixed. Wall screws aren't included: pick ones made for your wall."
-          : "Wall screws aren't included. Pick ones made for your wall.",
+      detail: `${o.severe ? "Furniture like this can tip over if it isn't fixed. " : ""}${order} Wall screws aren't included: pick ones made for your wall.`,
       tools: o.tools ?? ["drill", "screwdriver", "pencil"],
       kind: "anchor",
       wall: true,

@@ -2,16 +2,18 @@
  * Checks a guide against the maker's assembly manual: npm run qa:manual -- --only <slug> [--pdf <file>]
  * The PDF defaults to the product's manual link (spec.manual), fetched once into .qa/manual/<slug>/.
  * Reads the manual's text layer (poppler's pdftotext) and exits 1 when:
+ * - the manual has no text layer (a scan), so nothing was checked
  * - fittings: the legend's letters and counts ("A x 66") don't pair off one to one with the guide's fittings in the box
  * - parts: a numbered part on the parts pages ("7 x4" over "573x498x16 mm") has no part of that label, size and count,
  *   or a size printed with no label near it matches no part's size
  * Fittings pair by count, so a letter's name beside it is a best guess (by spec, or CL = "Cabinet runner, left").
- * Then pairs each manual step (found by its big step number) with a guide step, in order and by their fittings, lists
- * the pairs whose fittings differ, and with the dev server (QA_BASE or --base) and Playwright (PLAYWRIGHT_FROM) draws each
- * pair into .qa/manual/<slug>/pairs/NN.png: the manual's step cut from its page beside the guide's step as the app shows
- * it, zoom circles and all, for the visual pass (the manual-check skill). .qa/manual/<slug>/index.html shows them all.
+ * Then pairs each manual step (found by its big step number) with a guide step, in order and by their fittings, fails
+ * each pair whose fittings differ (fittings not included, like wall plugs, aside), and with the dev server (QA_BASE or
+ * --base) and Playwright (PLAYWRIGHT_FROM) draws each pair into .qa/manual/<slug>/pairs/NN.png: the manual's step cut
+ * from its page beside the guide's step as the app shows it, zoom circles and all, for the visual pass (the manual-check
+ * skill). .qa/manual/<slug>/index.html shows them all.
  * The pages are JYSK's drawings: they stay in .qa (git ignores it), never in src or public. A manual with no text layer
- * (a scan) gets its pages only.
+ * (a scan) fails, but its pages are still drawn.
  * ponytail: the legend is the page naming the most fittings, plus the page after it when that one only adds new letters,
  * and a part's label is the nearest label above its size (within 150 pt). Tried on the LIMFJORDEN, ABBETVED, BILLUND,
  * JENSLEV and TRAPPEDAL manuals; a new layout that reads wrong needs these rules taught, not skipped.
@@ -20,13 +22,16 @@ import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
 import { catalogSpec } from "@/lib/catalog";
+import { withRecipe } from "@/lib/recipes";
 import { buildPlan } from "@/lib/plan";
 import type { HwType, PartItem } from "@/lib/types";
+import { MANUAL_PAGES } from "@/data/manual-pages";
 import { arg, chromiumOrNull, guideList, openRenderer, png } from "../og/browser.mjs";
+import { download } from "../manuals/pdf";
 
 const slug: string | undefined = arg("--only");
 if (!slug) throw new Error("usage: npm run qa:manual -- --only <slug> [--pdf <file>]");
-const spec = catalogSpec(slug);
+const spec = withRecipe(catalogSpec(slug));
 if (!spec) throw new Error(`${slug} is not in the catalog`);
 const plan = buildPlan(spec);
 const out = `.qa/manual/${slug}`;
@@ -35,11 +40,7 @@ mkdirSync(out, { recursive: true });
 const pdf = arg("--pdf") ?? `${out}/manual.pdf`;
 if (!arg("--pdf")) {
   if (!spec.manual) throw new Error(`${slug} has no manual link: pass --pdf`);
-  if (!existsSync(pdf)) {
-    const r = await fetch(spec.manual);
-    if (!r.ok) throw new Error(`manual: ${r.status} from ${spec.manual}`);
-    writeFileSync(pdf, Buffer.from(await r.arrayBuffer()));
-  }
+  await download(spec.manual, pdf);
 }
 const run = (cmd: string, args: string[], quiet = false) => execFileSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 26, ...(quiet ? { stdio: ["ignore", "pipe", "ignore"] } : {}) });
 const pages = Number(/Pages:\s+(\d+)/.exec(run("pdfinfo", [pdf]))?.[1]);
@@ -59,10 +60,10 @@ const layout = (p: number) => layoutPages[p - 1] ?? "";
 type Word = { x: number; y: number; t: string };
 type Raw = { x0: number; y0: number; w: number; h: number; t: string };
 const unread: number[] = []; // pages poppler can't read
-const cache = new Map<number, { words: Raw[]; height: number }>();
+const cache = new Map<number, { words: Raw[]; height: number; width: number }>();
 // every page's rows from one pdftotext call, by page; null when poppler can't get through the whole file
 let whole: Map<number, string[][]> | null | undefined;
-/** a page's words as poppler places them (pt from the top left), and the page's height; none where it can't read the page */
+/** a page's words as poppler places them (pt from the top left), and the page's size; none where it can't read the page */
 function tsv(p: number) {
   if (whole === undefined) {
     try {
@@ -86,9 +87,11 @@ function tsv(p: number) {
       }
       rows = text.split("\n").map((r) => r.split("\t"));
     }
+    const pg = rows.find((c) => c[0] === "1");
     cache.set(p, {
       words: rows.filter((c) => c[0] === "5").map((c) => ({ x0: +c[6], y0: +c[7], w: +c[8], h: +c[9], t: c[11] })),
-      height: +(rows.find((c) => c[0] === "1")?.[9] ?? 842),
+      height: +(pg?.[9] ?? 842),
+      width: +(pg?.[8] ?? 595),
     });
   }
   return cache.get(p)!;
@@ -311,7 +314,11 @@ if (hasText) {
       const m = SIZE.exec(s.t), tube = TUBE.exec(s.t);
       if (!m && !tube) continue;
       const want = (m ? m.slice(1) : [tube![1], tube![1], tube![2]]).map(num);
-      const lab = labels.filter((l) => l.y < s.y && Math.hypot(l.x - s.x, l.y - s.y) < 150).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
+      // the nearest label above it, unless a label with its count ("14 x2") stands just after it on its line, at the end of
+      // a leader line to a thin part (ALSTED's rails, p11)
+      const counted = (l: Word) => / ?x ?\d/.test(l.t) || w.some((x) => /^x ?\d+$/.test(x.t) && x.x > l.x && x.x - l.x < 40 && Math.abs(x.y - l.y) < 10);
+      const beside = labels.filter((l) => Math.abs(l.y - s.y) < 5 && l.x > s.x && l.x - s.x < 160 && counted(l)).sort((a, b) => a.x - b.x)[0];
+      const lab = beside ?? labels.filter((l) => l.y < s.y && Math.hypot(l.x - s.x, l.y - s.y) < 150).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
       if (!lab) {
         const part = plan.parts.find((t) => !seen.has(t.id) && same(t.size, want)) ?? plan.parts.find((t) => same(t.size, want));
         if (part) {
@@ -349,25 +356,28 @@ if (hasText) {
   holeCounts();
   eitherOr();
   if (unread.length) console.log(`note pages ${unread.join(", ")}: pdftotext can't read them, so any parts on them weren't checked`);
-} else console.log("note no text layer: only the side by side below");
+} else {
+  bad++;
+  console.log("fail no text layer: nothing was checked (run manuals:facts first)");
+}
 
 // ---- the guide's steps, by the manual's letters
 const code = (ref: string) => letterOf.get(ref) ?? plan.hardware.find((h) => h.id === ref)?.name ?? ref;
 const outside = new Set(plan.hardware.filter((h) => h.notIncluded).map((h) => h.id));
-const tally = (s: (typeof plan.steps)[number], all: boolean) => {
+// what a manual's box can show: no wall plugs or screws not included
+const boxFits = plan.steps.map((s) => {
   const c = new Map<string, number>();
-  for (const i of plan.items) if (i.kind === "hw" && i.step === s.n && !i.preset && (all || !outside.has(i.ref))) c.set(code(i.ref), (c.get(code(i.ref)) ?? 0) + (s.repeat ?? 1));
+  for (const i of plan.items) if (i.kind === "hw" && i.step === s.n && !i.preset && !outside.has(i.ref)) c.set(code(i.ref), (c.get(code(i.ref)) ?? 0) + (s.repeat ?? 1));
   return [...c].map(([k, n]) => `${k} x${n}`);
-};
-const stepFits = plan.steps.map((s) => tally(s, true));
-const boxFits = plan.steps.map((s) => tally(s, false)); // what a manual's box can show: no wall plugs or screws not included
+});
 
 // ---- the manual's steps: its big step numbers (the longest run counting up by one), each one's box running down to
 // the next one on the page. A page of fittings with no number read (drawn as curves) counts as one step.
 // n: the manual's own number, when read; key: its box lists the tool; bare: nothing printed but its number (a finished picture)
 type MStep = { n?: number; page: number; y0: number; y1: number; fits: string[]; key?: boolean; bare?: boolean };
 const marks: { page: number; n: number; y: number }[] = [];
-for (let p = 1; p <= pages; p++) for (const w of tsv(p).words) if (/^\d{1,2}$/.test(w.t) && w.h >= 20 && w.x0 < 150) marks.push({ page: p, n: +w.t, y: w.y0 });
+// in the left margin, or the right one on a page drawn on its side (ALSTED p24)
+for (let p = 1; p <= pages; p++) for (const w of tsv(p).words) if (/^\d{1,2}$/.test(w.t) && w.h >= 20 && (w.x0 < 150 || w.x0 + w.w > tsv(p).width - 150)) marks.push({ page: p, n: +w.t, y: w.y0 });
 marks.sort((a, b) => a.page - b.page || a.y - b.y);
 // each mark extends the longest run so far that ends one lower
 const ends = new Map<number, { len: number; i: number }>(), prev: number[] = [];
@@ -399,9 +409,13 @@ const msteps: MStep[] = mine.map((m, i) => {
   const bare = !phrases(m.page).some((w) => w.y > y0 && w.y < Math.min(y1, tsv(m.page).height - 120) && w.t !== `${m.n}`);
   return { n: m.n, page: m.page, y0, y1, fits: fitsIn(m.page, y0, y1), key, bare };
 });
+// a page of fittings with no number read: one step per fitting box, boxes over 200 pt apart down the page being two
+// steps whose numbers are drawn as curves (ALSTED p12 holds steps 1 and 2)
 for (let p = 1; p <= pages; p++) {
   if (!perPage[p - 1].length || legendPages.has(p) || mine.some((m) => m.page === p)) continue;
-  msteps.push({ page: p, y0: 0, y1: tsv(p).height - 50, fits: fitsIn(p, 0, tsv(p).height) });
+  const ys = phrases(p).filter((w) => /^([A-Z]{1,2}) ?x ?\d/.test(w.t)).map((w) => w.y).sort((a, b) => a - b);
+  const starts = [0, ...ys.filter((y, i) => i && y - ys[i - 1] > 200).map((y) => y - 25)];
+  starts.forEach((y0, i) => msteps.push({ page: p, y0, y1: starts[i + 1] ?? tsv(p).height - 50, fits: fitsIn(p, y0, starts[i + 1] ?? tsv(p).height) }));
 }
 msteps.sort((a, b) => a.page - b.page || a.y0 - b.y0);
 
@@ -449,12 +463,30 @@ const label = (p: (typeof pairs)[number]) =>
   `${p.m ? `manual ${p.m.n ? `step ${p.m.n} ` : ""}(p${p.m.page})` : "no manual step"} | ${p.g !== undefined ? `guide ${p.g + 1}. ${plan.steps[p.g].title}` : p.m?.bare && p.m === msteps.at(-1) ? "the finished piece" : "no guide step"}`;
 console.log(`\nsteps, manual beside guide${msteps.length ? "" : " (no step numbers read: the manual's pages in order instead)"}:`);
 for (const p of pairs) {
-  const a = p.m?.fits ?? [], b = p.g !== undefined ? stepFits[p.g] : [];
+  const a = p.m?.fits ?? [], b = p.g !== undefined ? boxFits[p.g] : [];
   const differ = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
+  if (differ.length) bad++;
   // ponytail: the one lettered tool JYSK boxes hold is the allen key
   const allen = p.g !== undefined && plan.steps[p.g].tools.includes("allen");
   const key = p.m?.n && p.g !== undefined && tools.size && p.m.key !== allen ? `   allen key: manual ${p.m.key ? "yes" : "no"}, guide ${allen ? "yes" : "no"}` : "";
   console.log(`  ${label(p)}${differ.length ? `   fittings differ: manual ${a.join(", ") || "-"}, guide ${b.join(", ") || "-"}` : ""}${key}`);
+}
+// the page each guide step is drawn on, for the step's "Consult the manual" link: a step the manual has no step for
+// (a choosing step, an extra check) takes the page before it. Only for guides drawn from the manual: an approximate
+// guide's steps aren't the manual's, so its link opens the manual at its start.
+// A manual with no step numbers to read falls back on the pages the family names (StepDef page).
+if (!plan.approximate && (pairs.some((p) => p.m && p.g !== undefined) || plan.steps.some((st) => st.page))) {
+  const file = "src/data/manual-pages.ts";
+  const text = readFileSync(file, "utf8");
+  const head = text.slice(0, text.indexOf("= {") + 2);
+  const all = { ...MANUAL_PAGES };
+  const pages: number[] = [];
+  for (const p of pairs) if (p.g !== undefined) pages[p.g] = p.m?.page ?? 0;
+  const first = plan.steps.find((st) => st.page)?.page ?? pairs.find((p) => p.m)?.m?.page ?? 1;
+  for (let g = 0; g < plan.steps.length; g++) pages[g] = plan.steps[g].page || pages[g] || pages[g - 1] || first;
+  all[slug] = pages;
+  const sorted = Object.fromEntries(Object.keys(all).sort().map((k) => [k, all[k]]));
+  writeFileSync(file, `${head}{\n${Object.entries(sorted).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join("\n")}\n};\n`);
 }
 
 // ---- the side by side: each manual step cut from its page beside the guide's step as the app shows it, zoom circles

@@ -218,7 +218,6 @@ export function buildFitted(b: PlanBuilder, s: ProductSpec) {
   f.otherSide(H > 1500 ? 2 : 1);
   f.cams();
   f.plinthStep();
-  f.backSteps();
   f.standUp();
 
   if (shelfYs.length) {

@@ -299,7 +299,7 @@ function build(b: PlanBuilder, s: ProductSpec): boolean {
   });
   wallStep(b, brX, YT, ZB, {
     title: "Fix it to the wall",
-    detail: "Stand it on its glides and push it against the wall. Mark through the two brackets, drill and plug the holes, screw the brackets to the wall, then tighten the bracket screws (S) fully. Wall screws and plugs aren't included: pick ones made for your wall.",
+    detail: "Stand it on its glides and push it against the wall. Mark through the two brackets, move it away, drill and plug the holes, then push it back, screw the brackets to the wall and tighten the bracket screws (S) fully. Wall screws and plugs aren't included: pick ones made for your wall.",
     pose: undefined,
   }, ZB + BRACKET.t); // the wall screws' heads on the legs' inside faces (p. 28, IV)
   const pinZ = [BACK_IN + 40, BACK_IN + 360]; // 40 mm in from the shelf's ends
@@ -333,15 +333,6 @@ function build(b: PlanBuilder, s: ProductSpec): boolean {
   const dstep = (title: string, detail: string, body: () => void, o: Pick<StepDef, "tools" | "kind" | "pose">) =>
     b.step({ title, detail, tools: o.tools, scene: "drawer", pose: o.pose ?? "-z", repeat: 2, kind: o.kind }, body);
   dstep("Screw four cam bolts (K) into each drawer front (12)", "Lay the front face down on a rug.", () => {
-    // the bottom's groove in the front, the sides and the back (page 12), drawn as its two edges round the bottom's 3 mm
-    for (const [i, d] of drawers.entries()) {
-      const fx = (i ? 1 : -1) * 601.5;
-      for (const y of [YD + 6.5, YD + 10.5]) {
-        b.pencil(d.front, [fx - 300, y, ZF], [fx + 300, y, ZF]);
-        b.pencil(d.back, [d.cx - 259.5, y, ZF - 388], [d.cx + 259.5, y, ZF - 388]);
-        for (const [k, g] of [-1, 1].entries()) b.pencil(d.sides[k], [d.cx + g * 259.5, y, ZF - 400], [d.cx + g * 259.5, y, ZF]);
-      }
-    }
     b.stageAround([d0.front], c0, [0, 0, -160]);
     b.then(0.15);
     b.fits(K, f0.get(K)!, 0.1);

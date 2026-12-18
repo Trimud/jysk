@@ -150,14 +150,6 @@ function drawerSteps(b: PlanBuilder, drawers: Drawer[]) {
   const dStep = (title: string, detail: string, kind: StepKind, tools: ToolId[], body: () => void, o: Partial<StepDef> = {}) =>
     step({ title, detail, kind, tools, scene: "drawer", pose: "-z", repeat: 3, ...o }, body);
   dStep("Screw 4 cam bolts into each drawer front", "Lay it face down. Into the back face, two near each end, in the 2nd and 4th holes from the groove.", "cams", ["screwdriver"], () => {
-    // the bottom's groove in the front, the sides and the back (pp. 33, 35), drawn as its two edges
-    for (const d of drawers) {
-      for (const y of [d.fy + 28.5, d.fy + 34.5]) {
-        b.pencil(d.front, [d.xc - 252, y, 277], [d.xc + 252, y, 277]);
-        b.pencil(d.back, [d.xc - 244.5, y, -207], [d.xc + 244.5, y, -207]);
-        for (const sx of [-1, 1]) b.pencil(sx < 0 ? d.l : d.r, [d.xc + sx * 244.5, y, -223], [d.xc + sx * 244.5, y, 277]);
-      }
-    }
     show(d0.front, [0, 0, -150]);
     emit("frontBolts");
   });
@@ -482,7 +474,7 @@ function build120(b: PlanBuilder) {
     fit(M, backs[0], [clip], [0, 0, 1], { hole: false, twist: Math.PI / 2 });
     nails([...plates, add(clip, [0, 0, -CLIP_BOSS])]);
   });
-  step({ title: "Fix it to the wall", detail: "Push it against the wall, mark through both brackets, drill, plug and screw them to the wall, then tighten the screws in the top fully. Use a step ladder to reach the brackets. Wall plugs and screws aren't included: pick ones made for your wall.", kind: "anchor", tools: ["drill", "screwdriver", "pencil", "hammer"], pose: "+y", wall: true, warnings: ["wall", "tip"] }, () => {
+  step({ title: "Fix it to the wall", detail: "Push it against the wall and mark through both brackets. Move it away, drill and plug the holes, then push it back, screw the brackets to the wall and tighten the screws in the top fully. Use a step ladder to reach the brackets. Wall plugs and screws aren't included: pick ones made for your wall.", kind: "anchor", tools: ["drill", "screwdriver", "pencil", "hammer"], pose: "+y", wall: true, warnings: ["wall", "tip"] }, () => {
     fit(HW.plug, undefined, [-300, 300].map((x): Vec3 => [x, WALL_Y, -290]), [0, 0, -1]);
     fit(HW.wallScrew, undefined, [-300, 300].map((x): Vec3 => [x, WALL_Y, -288]), [0, 0, -1]);
   });
@@ -769,7 +761,7 @@ function build180(b: PlanBuilder) {
     fit(M, backs[0], [clip], [0, 0, 1], { hole: false, twist: Math.PI / 2 });
     nails([...plates, add(clip, [0, 0, -CLIP_BOSS])]);
   });
-  step({ title: "Fix it to the wall", detail: "Push it against the wall, mark through both brackets, drill, plug and screw them to the wall, then tighten the screws in the top fully. Use a step ladder to reach the brackets. Wall plugs and screws aren't included: pick ones made for your wall.", kind: "anchor", tools: ["drill", "screwdriver", "pencil", "hammer"], pose: "+y", wall: true, warnings: ["wall", "tip"] }, () => {
+  step({ title: "Fix it to the wall", detail: "Push it against the wall and mark through both brackets. Move it away, drill and plug the holes, then push it back, screw the brackets to the wall and tighten the screws in the top fully. Use a step ladder to reach the brackets. Wall plugs and screws aren't included: pick ones made for your wall.", kind: "anchor", tools: ["drill", "screwdriver", "pencil", "hammer"], pose: "+y", wall: true, warnings: ["wall", "tip"] }, () => {
     fit(HW.plug, undefined, [-645, 645].map((x): Vec3 => [x, WALL_Y, -290]), [0, 0, -1]);
     fit(HW.wallScrew, undefined, [-645, 645].map((x): Vec3 => [x, WALL_Y, -288]), [0, 0, -1]);
   });

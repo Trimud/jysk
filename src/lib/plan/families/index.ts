@@ -1,6 +1,7 @@
 // Written by scripts/families.mjs from the files in this folder; don't edit by hand.
 import type { Family } from "./family";
 import f_abbetved from "./abbetved";
+import f_alsted from "./alsted";
 import f_astrup from "./astrup";
 import f_bellinge from "./bellinge";
 import f_billund from "./billund";
@@ -27,4 +28,4 @@ import f_trappedal from "./trappedal";
 import f_vemmetofte from "./vemmetofte";
 import f_vindinge from "./vindinge";
 
-export const FAMILIES: Family[] = [f_abbetved, f_astrup, f_bellinge, f_billund, f_dalshuse, f_elverum, f_gludsted, f_hadsten, f_hagested, f_jegind, f_jenslev, f_kettinge, f_limfjorden_bed, f_limfjorden_chest, f_limfjorden_tvbench, f_limfjorden_wardrobe, f_maderup, f_marstrand, f_melby, f_mollerup, f_purhus, f_ravnkilde, f_tranebjerg, f_trappedal, f_vemmetofte, f_vindinge];
+export const FAMILIES: Family[] = [f_abbetved, f_alsted, f_astrup, f_bellinge, f_billund, f_dalshuse, f_elverum, f_gludsted, f_hadsten, f_hagested, f_jegind, f_jenslev, f_kettinge, f_limfjorden_bed, f_limfjorden_chest, f_limfjorden_tvbench, f_limfjorden_wardrobe, f_maderup, f_marstrand, f_melby, f_mollerup, f_purhus, f_ravnkilde, f_tranebjerg, f_trappedal, f_vemmetofte, f_vindinge];

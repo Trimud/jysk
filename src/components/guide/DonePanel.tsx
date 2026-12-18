@@ -200,13 +200,14 @@ function Match({ plan, slug }: { plan: Plan; slug: string }) {
   const [state, setState] = useState<"ask" | "no" | "sent">(() => (getPref(key, false) ? "sent" : "ask"));
   const [step, setStep] = useState<number | null>(null);
   const [note, setNote] = useState("");
+  const [email, setEmail] = useState("");
   const send = (match: boolean) => {
     setState("sent");
     setPref(key, true);
     fetch("/api/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug, name: plan.spec.name, variant: plan.spec.variant, match, step: step ?? undefined, note: note || undefined, via: plan.spec.source }),
+      body: JSON.stringify({ slug, name: plan.spec.name, variant: plan.spec.variant, match, step: step ?? undefined, note: note || undefined, email: email.trim() || undefined, via: plan.spec.source }),
     }).catch(() => {});
   };
   if (state === "sent")
@@ -241,6 +242,7 @@ function Match({ plan, slug }: { plan: Plan; slug: string }) {
             ))}
           </div>
           <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 400))} placeholder="What was different? (optional)" rows={2} />
+          <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, 120))} placeholder="Email, if you'd like to hear when it's fixed (optional)" aria-label="Email (optional)" />
           <button className="btn primary small" onClick={() => send(false)}>
             Send
           </button>
