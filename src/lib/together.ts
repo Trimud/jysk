@@ -33,7 +33,6 @@ interface ChatOpts {
   signal?: AbortSignal;
   /** The person's own key: every call runs on it, and there is no other. */
   key: string;
-  reasoning?: "low" | "medium" | "high";
 }
 
 export class TogetherError extends Error {
