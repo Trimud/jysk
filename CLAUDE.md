@@ -38,3 +38,23 @@ The pipeline is: catalog row → `ProductSpec` → `Plan` (pure data) → `Stage
 - Checking a guide against its manual: the `manual-check` skill, built on `npm run qa:manual -- --only <slug>` (text checks; the holes drawn in each panel on the vector parts pages against the guide's drilling, a crop saved as `holes-<label>.png` when they fall short; then each manual step drawn beside the guide's step in `.qa/manual/<slug>/pairs/`). Not in CI: CI has no manuals. For a guide drawn from its manual it also saves the page each step is drawn on to `src/data/manual-pages.ts` (page numbers only), which the step's "Consult the manual" link opens JYSK's PDF at; rerun it after changing a family's steps.
 - Measuring drilling: the cached product page in `scripts/jysk/cache/<category>__<slug>.html` links the "Assembly instruction" PDF. Render a parts page with `pdftoppm -f N -l N -r 600 -gray` and measure hole positions on the panel drawing.
 - WebGL views can only be checked in a real (headless) Chrome; the snapshot tooling is the usual way.
+
+## Skill routing
+
+When the user's request matches an available skill, invoke it via the Skill tool. Route only to skills in the session's available-skills list; answer directly for quick questions or small scoped edits.
+
+Key routing rules:
+- Product ideas/brainstorming → invoke /office-hours
+- Strategy/scope → invoke /plan-ceo-review
+- Architecture → invoke /plan-eng-review
+- Design system/plan review → invoke /design-consultation or /plan-design-review
+- Full review pipeline → invoke /autoplan
+- Bugs/errors → fix them directly: one read-only check of the cause, or a focused failing test first when the cause is unclear; then fix it and run that test
+- QA/testing site behavior → invoke /qa or /qa-only
+- Code review/diff check → invoke /review
+- Visual polish → invoke /design-review
+- Building UI → once it renders, invoke /design-review --build <preview url> (opt-in)
+- Ship/deploy/PR → invoke /ship (merge + deploy: the user types /land-and-deploy)
+- Save progress → invoke /context-save
+- Resume context → invoke /context-restore
+- Author a backlog-ready spec/issue → invoke /spec
