@@ -12,6 +12,7 @@ import { buildRow } from "./row";
 import { buildUnits } from "./units";
 import { FAMILIES } from "./families";
 import { familyOf, type Family } from "./families/family";
+import { grooves } from "./grooves";
 
 const cache = new Map<string, Plan>();
 
@@ -35,6 +36,9 @@ export function buildPlan(spec: ProductSpec): Plan {
   else if (spec.row) buildRow(b, spec, one);
   else one(b, spec);
   let plan = b.build();
+  // every hardboard back and drawer bottom's groove, worked out from where the parts sit
+  const cut = grooves(plan);
+  if (cut.size) plan = { ...plan, items: plan.items.map((i) => (i.kind === "part" && cut.has(i.key) ? { ...i, grooves: cut.get(i.key) } : i)) };
   if (!manual && spec.source === "catalog") plan = { ...plan, approximate: spec.recipe ? "unchecked" : "typical" };
   // the manual's two-person mark on every step (TRAPPEDAL's p10) outweighs the listing's one
   if (plan.steps.length && plan.steps.every((st) => st.people === 2) && plan.spec.people !== 2) plan = { ...plan, spec: { ...plan.spec, people: 2 } };

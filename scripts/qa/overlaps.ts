@@ -28,12 +28,11 @@ import type { HwItem, Opening, PartItem, PartPiece, PartType, Plan, Vec3 } from 
 import { BRACKET, RUNNER, bracketSlot, underBox } from "@/engine/sizes";
 import { insidePart, stateAt } from "@/lib/plan/math";
 import { stepSight } from "@/lib/plan/sight";
+import { GROOVE, THIN } from "@/lib/plan/grooves"; // the same limits the drawn grooves use
 import { JYSK_ROWS } from "@/data/jysk-rows";
 import { decodeRows } from "@/lib/jysk";
 
 const TOUCH = 2; // mm of overlap that still counts as touching: a tilted leg's end corner, too small to see
-const GROOVE = 12; // mm a thin board may reach into another part
-const THIN = 8; // mm: hardboard and MDF backs and bottoms, which sit in grooves
 
 /** Joints that are meant to overlap, by the two parts' names. */
 const MEANT: [RegExp, RegExp, string][] = [

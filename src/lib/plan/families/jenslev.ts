@@ -99,22 +99,12 @@ function build(b: PlanBuilder, s: ProductSpec): boolean {
   // p12: the runner screw rows 33 mm above each drawer front's bottom edge, the holes 37 and 261 mm from the dividers'
   // front edge (z 148); the runner's front end just behind that edge
   const runY = (fy: number) => fy + 33;
-  // the backs' groove, full length along the back edge of the bottom's top face, the sides' inside faces and the top's
-  // underside (p14, p17, p18, p20), drawn as its two edges at the backs' faces
-  const groove = (k: string, a: Vec3, c: Vec3) => {
-    for (const z of [-167.5, -170]) b.pencil(k, [a[0], a[1], z], [c[0], c[1], z]);
-  };
 
   /* ---------- the carcass, lying on its front (p14 to p19) ---------- */
   // p14: the bottom underside up, the four big cam lock holes near its corners
   step({ title: "Tap 4 dowels into the bottom", detail: "Underside up. Two into each end, into the holes in the edge, not the face.", kind: "dowels", tools: ["hammer"], scene: "s1", pose: "-y", warnings: ["floor"] }, () => {
     show(bottom, [0, -150, 0]);
-    groove(bottom, [-572, YB, 0], [572, YB, 0]);
-    // the inset: the groove's notch in each end edge, 8 deep, so you can tell which way round the board goes
-    for (const sx of [-1, 1]) {
-      const n: Vec3[] = [[sx * 572, YB, -167.5], [sx * 572, YB - 8, -167.5], [sx * 572, YB - 8, -170], [sx * 572, YB, -170]];
-      for (let i = 0; i < 3; i++) b.pencil(bottom, n[i], n[i + 1]);
-    }
+    // the inset: the backs' groove (plan/grooves.ts draws it) notched in each end edge, so you can tell which way round
     b.look(bottom, [572, YB - 4, -168.75], { dir: [-1, 0, 0], size: 15 });
     for (const sx of [-1, 1]) fit(C, bottom, DZ.map((z): Vec3 => [sx * 572, YB - 8, z]), [-sx, 0, 0], { mate: sx < 0 ? side1 : side2 });
   });
@@ -145,7 +135,6 @@ function build(b: PlanBuilder, s: ProductSpec): boolean {
   step({ title: "Fit the plinth under the bottom", detail: "Onto the dowels in the underside of the bottom, along its front edge.", kind: "join", ...onFront }, () => put([plinth], [0, -150, 0]));
   const prepSide = (side: string, sx: number) => {
     show(side, [0, 150, 0]);
-    groove(side, [sx * (XS - 8), 0, 0], [sx * (XS - 8), 867, 0]);
     fit(C, side, DZ.map((z): Vec3 => [sx * XS, YT, z]), [0, -1, 0], { mate: top });
     // p13, p17: both cam bolts at the bottom panel's height, near the front and back edges
     fit(A, side, CZ.map((z): Vec3 => [sx * (XS - 8), YB - 8, z]), [sx, 0, 0], { mate: bottom });
@@ -162,7 +151,6 @@ function build(b: PlanBuilder, s: ProductSpec): boolean {
   const uprights: [string, number][] = [[side1, -XS], [div6, -XD], [div7, XD], [side2, XS]];
   step({ title: "Prepare the top", detail: "Eight cam bolts into its underside, two over each side and divider. Screw the two anti-tip brackets on at the back, two screws each, to about 80%.", kind: "cams", tools: ["screwdriver"], scene: "s12", pose: "-y" }, () => {
     show(top, [0, -150, 0]);
-    groove(top, [-589, YT, 0], [589, YT, 0]);
     b.fits(A, uprights.flatMap(([mate, x]) => CZ.map((z): FitOpts => ({ on: top, at: [x, YT, z], dir: [0, 1, 0], mate }))), 0.06);
     b.then(0.1);
     b.brackets(G, R, [-400, 400].map((x): FitOpts => ({ on: top, at: [x, YT, -168], dir: [0, 1, 0], travel: 60, wall: true })));
@@ -239,15 +227,6 @@ function build(b: PlanBuilder, s: ProductSpec): boolean {
   // p23, p24: the front lies on its face and the drawer is built up from it; upright for the handle (p25)
   const flat = { pose: "-z" } as const;
   dStep("Screw 4 cam bolts into each drawer front", "Lay it on its face. Into the inside face, two near each end.", "cams", ["screwdriver"], () => {
-    // p23, p24: the bottom's groove along the front's inside face near its bottom edge, end to end, its notch in each end
-    for (const d of drawers) {
-      const ys = [d.fy + 28.75, d.fy + 31.25];
-      for (const y of ys) b.pencil(d.front, [-195, y, ZF], [195, y, ZF]);
-      for (const sx of [-1, 1]) {
-        const n: Vec3[] = [[sx * 195, ys[0], ZF], [sx * 195, ys[0], ZF + 8], [sx * 195, ys[1], ZF + 8], [sx * 195, ys[1], ZF]];
-        for (let i = 0; i < 3; i++) b.pencil(d.front, n[i], n[i + 1]);
-      }
-    }
     show(d0.front, [0, 0, -150]);
     emit("frontBolts");
   }, flat);

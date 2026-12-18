@@ -699,13 +699,6 @@ function drawerSteps(b: PlanBuilder, slots: { i: number; cx: number; fx: number 
     b.step({ title, detail, tools: o.tools, scene: "drawer", pose: o.pose ?? "-z", repeat: drawers.length, kind: o.kind, turn: o.turn }, body);
 
   dstep("Screw four cam bolts into each drawer front", "Lay the front face down on something soft.", () => {
-    // the bottom's groove in the front, the back and the sides (pages 33 to 35 of the 3 + 3's), drawn as its two edges
-    for (const d of drawers)
-      for (const y of [d.y + 8, d.y + 12]) {
-        b.pencil(d.front, [d.cx - 364, y, ZF], [d.cx + 364, y, ZF]);
-        b.pencil(d.back, [d.cx - 359, y, DBZ + 6], [d.cx + 359, y, DBZ + 6]);
-        for (const k of [0, 1]) b.pencil(d.sides[k], [d.cx + sg(k) * (XS - 6), y, DZB], [d.cx + sg(k) * (XS - 6), y, ZF]);
-      }
     b.stageAround([d0.front], c0, [0, 0, -160]);
     b.then(0.15);
     b.fits(G, f0.get(G)!, 0.1);

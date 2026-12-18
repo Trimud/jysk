@@ -7,6 +7,7 @@ import { crumbsOf, type Crumb } from "@/lib/categories";
 import { buildPlan } from "@/lib/plan";
 import { TOOL_INFO } from "@/components/art/Tools";
 import { SITE_URL } from "@/lib/site";
+import { MANUAL_PAGES } from "@/data/manual-pages";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -48,7 +49,10 @@ async function Inner({ params, searchParams }: Props) {
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : undefined;
   const step = typeof sp.step === "string" ? Number(sp.step) : undefined;
   const kind = typeof sp.kind === "string" ? sp.kind : undefined;
-  const s = withRecipe(catalogSpec(decodeURIComponent(slug)));
+  const found = withRecipe(catalogSpec(decodeURIComponent(slug)));
+  // only this guide's manual pages go to the browser, not the whole map
+  const pages = found?.slug && Object.fromEntries(Object.entries(MANUAL_PAGES).filter(([k]) => k === found.slug || k.startsWith(`${found.slug}@`)));
+  const s = found && pages && Object.keys(pages).length ? { ...found, manualPages: pages } : found;
   const e = catalogEntry(decodeURIComponent(slug));
   const crumbs = e ? crumbsOf(e) : [];
   return (

@@ -57,7 +57,6 @@ export function buildCabinet(b: PlanBuilder, s: ProductSpec) {
   f.otherSide();
   f.cams();
   f.plinthStep();
-  f.backSteps();
   if (ch) castorStep(b, { bottom: f.bottom, W, D, y: base, big: H > 1000 });
   f.standUp();
 
@@ -248,7 +247,6 @@ function tiltCabinet(b: PlanBuilder, s: ProductSpec, p: CabinetParams) {
   f.otherSide();
   f.cams();
   f.plinthStep();
-  f.backSteps();
   f.standUp();
 
   const fh = (H - base) / n - 4;

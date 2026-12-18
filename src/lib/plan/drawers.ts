@@ -33,8 +33,9 @@ export function buildDrawers(b: PlanBuilder, s: ProductSpec) {
   const innerH = H - 2 * t - base;
   let divider: string | undefined;
   if (cols === 2) {
-    const dT = b.part("Middle panel", [t, innerH, D - 4]);
-    divider = b.place(dT, [0, base + t + innerH / 2, -2]);
+    const inner = f.inner();
+    const dT = b.part("Middle panel", [t, innerH, inner.d]);
+    divider = b.place(dT, [0, base + t + innerH / 2, inner.z]);
   }
   const colW = cols === 2 ? (W - 3 * t) / 2 : W - 2 * t;
   const colX = (c: number) => (cols === 2 ? (c === 0 ? -1 : 1) * (t / 2 + colW / 2) : 0);
@@ -140,7 +141,6 @@ export function buildDrawers(b: PlanBuilder, s: ProductSpec) {
   f.otherSide();
   f.cams();
   f.plinthStep();
-  f.backSteps();
   if (ch) castorStep(b, { bottom: f.bottom, W, D, y: base, big: H > 1000 });
   f.standUp();
 

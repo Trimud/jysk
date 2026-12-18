@@ -255,6 +255,7 @@ export interface ProductSpec {
   source: "catalog" | "ai" | "guess" | "scan";
   slug?: string;
   manual?: string; // the maker's own assembly manual (PDF)
+  manualPages?: Record<string, number[]>; // the manual's page for each step, per layout (src/data/manual-pages.ts), only this guide's, set by the server
   colours?: Colour[]; // every colour this guide covers
   variants?: { label: string; slug: string }[];
   siblings?: { label: string; slug: string }[];
@@ -368,10 +369,10 @@ export type HwKind =
  *  a collar part-way along), an open-topped cup (a clothes rail holder) or a cap over a bolt head, a shelf support (an L
  *  plate on a pin, a small clip on its ledge), a castor on a screwed plate, a cross dowel barrel nut, a cam housing, a
  *  grub screw, a leg cup (a flange plate and its socket), an adjustable leg (a shaft with a disc at its foot), a bolt with
- *  a low domed button head; a saddle spacer is a block hollowed at its end round a post. */
+ *  a low domed button head; a push latch (a body with a spring plunger at its end, on a flange screwed under a top); a saddle spacer is a block hollowed at its end round a post. */
 export type HwForm =
   | "pull" | "countersunk" | "saddle" | "split" | "collar" | "acorn" | "square" | "sleeve" | "channel" | "omega" | "under"
-  | "double" | "cup" | "support" | "plate" | "cross" | "housing" | "grub" | "flange" | "disc" | "button" | "euro";
+  | "double" | "cup" | "support" | "plate" | "cross" | "housing" | "grub" | "flange" | "disc" | "button" | "euro" | "latch";
 
 export interface HwType {
   id: string;
@@ -416,6 +417,7 @@ export interface PartItem {
   states: PartState[];
   holes: Hole[];
   pencil?: { step: number; a: Vec3; b: Vec3 }[]; // pencil lines drawn on it from that step on (its own frame, mm, on its surface)
+  grooves?: { a: Vec3; b: Vec3 }[]; // the outline of the groove or rebate cut for a hardboard panel (plan/grooves.ts), always shown
 }
 
 export interface HwItem {

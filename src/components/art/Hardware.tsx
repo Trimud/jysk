@@ -470,6 +470,22 @@ function draw(kind: HwKind, len: number, dia: number, form?: HwForm, drive?: HwT
       // half a split sleeve, from the front: a band a little wider at the bottom, its notch at the top
       if (form === "sleeve")
         return { w: dia, h: len, scalable: true, node: <path d={`M2 ${-len / 2} H${dia - 2} L${dia} ${len / 2} H0 Z M${dia / 2 - 2.5} ${-len / 2} V${-len / 4} H${dia / 2 + 2.5} V${-len / 2}`} fill={PLASTIC} {...stroke} /> };
+      // a push latch from above: the long body, its flange across it with a screw hole each side, the plunger at its end
+      if (form === "latch")
+        return {
+          w: len + 6,
+          h: dia,
+          scalable: true,
+          node: (
+            <g>
+              <rect x={0} y={-7} width={len} height={14} rx={1.5} fill={PLASTIC} {...stroke} />
+              <rect x={32} y={-dia / 2} width={16} height={dia} rx={2} fill={PLASTIC} {...stroke} />
+              <circle cx={40} cy={-12.5} r={2.2} fill="#fff" {...stroke} />
+              <circle cx={40} cy={12.5} r={2.2} fill="#fff" {...stroke} />
+              <rect x={len} y={-4} width={6} height={8} rx={1} fill={PLASTIC} {...stroke} />
+            </g>
+          ),
+        };
       // a back panel clip from above: the U channel, and the round boss with its nail hole in front
       if (form === "channel")
         return {
