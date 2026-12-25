@@ -31,7 +31,7 @@ export const MANUAL_PAGES: Record<string, number[]> = {
   "garden-table-maderup-w90xl150-black": [15,15,16,16,17,17],
   "hallway-unit-elverum-3-shelves-black-steel": [12,12,13,13,14,14,15,15,16,17,18],
   "hallway-unit-ravnkilde-4-shelves-light-sand": [8,8,9,9,10,10,11,11,12,12],
-  "hallway-unit-trappedal-beige": [12,13,14,14,15,15,16,16,17,17,18,18,19,25,26,28],
+  "hallway-unit-trappedal-beige": [12,13,14,14,15,15,16,16,17,17,18,18,19,19,20,29],
   "hallway-unit-trappedal-beige@B": [12,13,14,14,15,15,16,16,17,17,18,18,21,21,22,29],
   "hallway-unit-trappedal-beige@C": [12,13,14,14,15,15,16,16,17,17,18,18,23,23,24,25,29],
   "hallway-unit-trappedal-beige@D": [12,13,14,14,15,15,16,16,17,17,18,18,26,26,27,28,29],

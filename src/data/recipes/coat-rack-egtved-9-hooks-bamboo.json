@@ -32,8 +32,8 @@
         "detail": "Two dowels, one at each end of the rail.",
         "add": ["R4"],
         "fix": [
-          { "kind": "dowel", "count": 1, "len": 30, "dia": 6, "name": "fluted dowel", "at": [[-225, 35, 0]], "dir": [-1, 0, 0], "on": "R4", "mate": "U1" },
-          { "kind": "dowel", "count": 1, "len": 30, "dia": 6, "name": "fluted dowel", "at": [[225, 35, 0]], "dir": [1, 0, 0], "on": "R4", "mate": "U2" }
+          { "kind": "dowel", "count": 1, "len": 30, "dia": 6, "name": "fluted dowel", "at": [[-225, 58, 0]], "dir": [-1, 0, 0], "on": "R4", "mate": "U1" },
+          { "kind": "dowel", "count": 1, "len": 30, "dia": 6, "name": "fluted dowel", "at": [[225, 58, 0]], "dir": [1, 0, 0], "on": "R4", "mate": "U2" }
         ],
         "tools": ["hammer"],
         "pose": "+z",
@@ -41,9 +41,12 @@
       },
       {
         "title": "Screw the uprights onto the bottom rail",
-        "detail": "Tighten the euro screws with the hex key.",
+        "detail": "Drive one screw through each upright from outside into the end of the rail, with the hex key.",
         "add": ["U1", "U2"],
-        "fix": [{ "kind": "camScrew", "count": 2, "len": 50, "dia": 5, "name": "euro screw", "to": ["U1", "U2"] }],
+        "fix": [
+          { "kind": "bolt", "count": 1, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[-250, 12, 0]], "dir": [1, 0, 0], "on": "U1", "mate": "R4" },
+          { "kind": "bolt", "count": 1, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[250, 12, 0]], "dir": [-1, 0, 0], "on": "U2", "mate": "R4" }
+        ],
         "tools": ["allen"],
         "pose": "+z"
       },
@@ -55,9 +58,12 @@
       },
       {
         "title": "Fit the middle rail",
-        "detail": "Set it onto the top ends of the long slats, then screw it to the uprights.",
+        "detail": "Set it onto the top ends of the long slats, then drive two screws through each upright from outside into its ends.",
         "add": ["R3"],
-        "fix": [{ "kind": "camScrew", "count": 4, "len": 50, "dia": 5, "name": "euro screw", "to": ["U1", "U2"] }],
+        "fix": [
+          { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[-250, 681.5, 0], [-250, 727.5, 0]], "dir": [1, 0, 0], "on": "U1", "mate": "R3" },
+          { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[250, 681.5, 0], [250, 727.5, 0]], "dir": [-1, 0, 0], "on": "U2", "mate": "R3" }
+        ],
         "tools": ["allen"],
         "pose": "+z"
       },
@@ -68,9 +74,12 @@
       },
       {
         "title": "Fit the top rail",
-        "detail": "Set it onto the top ends of the short slats, then screw it to the uprights.",
+        "detail": "Set it onto the top ends of the short slats, then drive two screws through each upright from outside into its ends.",
         "add": ["R2"],
-        "fix": [{ "kind": "camScrew", "count": 4, "len": 50, "dia": 5, "name": "euro screw", "to": ["U1", "U2"] }],
+        "fix": [
+          { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[-250, 1042, 0], [-250, 1088, 0]], "dir": [1, 0, 0], "on": "U1", "mate": "R2" },
+          { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[250, 1042, 0], [250, 1088, 0]], "dir": [-1, 0, 0], "on": "U2", "mate": "R2" }
+        ],
         "tools": ["allen"],
         "pose": "+z"
       },

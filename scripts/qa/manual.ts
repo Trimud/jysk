@@ -462,10 +462,12 @@ for (let k = pick(T[i][j]); i || j; ) {
 const label = (p: (typeof pairs)[number]) =>
   `${p.m ? `manual ${p.m.n ? `step ${p.m.n} ` : ""}(p${p.m.page})` : "no manual step"} | ${p.g !== undefined ? `guide ${p.g + 1}. ${plan.steps[p.g].title}` : p.m?.bare && p.m === msteps.at(-1) ? "the finished piece" : "no guide step"}`;
 console.log(`\nsteps, manual beside guide${msteps.length ? "" : " (no step numbers read: the manual's pages in order instead)"}:`);
+let chosen = false; // past the first choosing step: the manual's steps no guide step pairs with may be another layout's
 for (const p of pairs) {
+  if (p.g !== undefined && chooser.has(p.g)) chosen = true;
   const a = p.m?.fits ?? [], b = p.g !== undefined ? boxFits[p.g] : [];
   const differ = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
-  if (differ.length) bad++;
+  if (differ.length && !(chosen && p.g === undefined)) bad++;
   // ponytail: the one lettered tool JYSK boxes hold is the allen key
   const allen = p.g !== undefined && plan.steps[p.g].tools.includes("allen");
   const key = p.m?.n && p.g !== undefined && tools.size && p.m.key !== allen ? `   allen key: manual ${p.m.key ? "yes" : "no"}, guide ${allen ? "yes" : "no"}` : "";

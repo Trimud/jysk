@@ -460,7 +460,8 @@ function Guide({ plan, slug, via, ai, startStep, onOwnSteps, crumbs, onLayout }:
       startedAt,
       doneAt,
       updatedAt: Date.now(),
-      spec: plan.spec.source === "catalog" ? undefined : plan.spec,
+      // My builds can't read recipes (server only), so a recipe guide keeps its spec too
+      spec: plan.spec.source === "catalog" && !plan.spec.custom ? undefined : plan.spec,
       activeMs: clock.current.ms,
       seen,
       builtAt: built?.at,

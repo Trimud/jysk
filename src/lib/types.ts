@@ -194,6 +194,7 @@ export interface CustomFix {
   on?: string;
   mate?: string;
   twist?: number; // radians about the way it goes in (an angle bracket's tab lying flat)
+  flush?: boolean; // a bolt whose head sinks level with the surface (a connector screw)
 }
 
 export interface CustomStep {
