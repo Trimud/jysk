@@ -1,6 +1,6 @@
 import type { CustomFix, CustomPart, CustomStep, HwKind, PartMaterial, Pose, ProductSpec, StepKind, ToolId, Vec3, WarnId } from "../types";
 import { HW, PlanBuilder, type FitOpts, type HwDef } from "./builder";
-import { POSE_EULER, rotate, unrotate } from "./math";
+import { POSE_EULER, rotate, toLocal, unrotate } from "./math";
 
 /**
  * Builds a guide from a product someone scanned from their own manual.
@@ -263,6 +263,19 @@ const TOOLS_OF: Partial<Record<HwKind, ToolId>> = {
   nut: "allen",
 };
 
+/** A slot's four edges on the face `n` (along an axis) points out of, a hair proud of it as a hole's ring is. */
+function slotLines(at: Vec3, n: Vec3, size: Vec3): [Vec3, Vec3][] {
+  const [u, v] = AXES.filter((k) => k !== major(n));
+  const corner = (i: number, j: number): Vec3 => {
+    const p = at.map((c, k) => c + n[k] * 0.35) as Vec3;
+    p[u] += (i * size[u]) / 2;
+    p[v] += (j * size[v]) / 2;
+    return p;
+  };
+  const c = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+  return c.map((p, i) => [p, c[(i + 1) % 4]]);
+}
+
 export function buildCustom(b: PlanBuilder, s: ProductSpec) {
   const c = s.custom;
   if (!c || !c.parts.length) throw new Error("no parts");
@@ -293,6 +306,11 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
     const rot: Vec3 = turned ? p.rot! : rod ? (p.size[0] >= p.size[2] ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0]) : [0, 0, 0];
     const key = b.place(ref, p.pos, rot);
     nodes.set(p.id, { id: p.id, part: p, key, box: boxOf(p) });
+    for (const h of p.holes ?? [])
+      for (const at of h.at) {
+        if (h.r) b.hole(key, at, h.n, h.r);
+        if (h.size) (b.partItem(key).grooves ??= []).push(...slotLines(at, h.n, h.size).map(([a, z]) => ({ a: toLocal(a, p.pos, rot), b: toLocal(z, p.pos, rot) })));
+      }
   }
 
   const placed: Node[] = [];
@@ -368,6 +386,7 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
         tools: [...tools],
         people: st.people ?? 1,
         pose,
+        ...(st.turn ? { turn: st.turn } : {}),
         kind,
         wall,
         repeat: st.repeat,

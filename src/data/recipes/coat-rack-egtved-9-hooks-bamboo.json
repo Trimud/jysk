@@ -2,11 +2,24 @@
   "spec": { "size": { "w": 50, "h": 110, "d": 5 } },
   "params": {
     "parts": [
-      { "id": "U1", "label": "1", "name": "upright", "size": [25, 1100, 20], "pos": [-237.5, 550, 0], "material": "wood" },
-      { "id": "U2", "label": "1", "name": "upright", "size": [25, 1100, 20], "pos": [237.5, 550, 0], "material": "wood" },
-      { "id": "R2", "label": "2", "name": "top rail", "size": [450, 70, 20], "pos": [0, 1065, 0], "material": "wood" },
-      { "id": "R3", "label": "3", "name": "middle rail", "size": [450, 70, 20], "pos": [0, 704.5, 0], "material": "wood" },
-      { "id": "R4", "label": "4", "name": "bottom rail", "size": [450, 70, 20], "pos": [0, 35, 0], "material": "wood" },
+      { "id": "U1", "label": "1", "name": "upright", "size": [25, 1100, 20], "pos": [-237.5, 550, 0], "material": "wood", "holes": [
+        { "at": [[-225, 12, 0], [-225, 681.5, 0], [-225, 727.5, 0], [-225, 1042, 0], [-225, 1088, 0]], "n": [1, 0, 0], "r": 2.5 }
+      ] },
+      { "id": "U2", "label": "1", "name": "upright", "size": [25, 1100, 20], "pos": [237.5, 550, 0], "material": "wood", "holes": [
+        { "at": [[225, 12, 0], [225, 681.5, 0], [225, 727.5, 0], [225, 1042, 0], [225, 1088, 0]], "n": [-1, 0, 0], "r": 2.5 }
+      ] },
+      { "id": "R2", "label": "2", "name": "top rail", "size": [450, 70, 20], "pos": [0, 1065, 0], "material": "wood", "holes": [
+        { "at": [[-200, 1030, 0], [-150, 1030, 0], [-100, 1030, 0], [-50, 1030, 0], [0, 1030, 0], [50, 1030, 0], [100, 1030, 0], [150, 1030, 0], [200, 1030, 0]], "n": [0, -1, 0], "size": [20, 0, 9] }
+      ] },
+      { "id": "R3", "label": "3", "name": "middle rail", "size": [450, 70, 20], "pos": [0, 704.5, 0], "material": "wood", "holes": [
+        { "at": [[-200, 669.5, 0], [-150, 669.5, 0], [-100, 669.5, 0], [-50, 669.5, 0], [0, 669.5, 0], [50, 669.5, 0], [100, 669.5, 0], [150, 669.5, 0], [200, 669.5, 0]], "n": [0, -1, 0], "size": [20, 0, 9] },
+        { "at": [[-200, 739.5, 0], [-150, 739.5, 0], [-100, 739.5, 0], [-50, 739.5, 0], [0, 739.5, 0], [50, 739.5, 0], [100, 739.5, 0], [150, 739.5, 0], [200, 739.5, 0]], "n": [0, 1, 0], "size": [20, 0, 9] }
+      ] },
+      { "id": "R4", "label": "4", "name": "bottom rail", "size": [450, 70, 20], "pos": [0, 35, 0], "material": "wood", "holes": [
+        { "at": [[-200, 70, 0], [-150, 70, 0], [-100, 70, 0], [-50, 70, 0], [0, 70, 0], [50, 70, 0], [100, 70, 0], [150, 70, 0], [200, 70, 0]], "n": [0, 1, 0], "size": [20, 0, 9] },
+        { "at": [[-184, 35, 10], [184, 35, 10]], "n": [0, 0, 1], "r": 5.5 },
+        { "at": [[-184, 35, 10], [184, 35, 10]], "n": [0, 0, 1], "r": 3 }
+      ] },
       { "id": "S5-0", "label": "5", "name": "short slat", "size": [20, 308, 9], "pos": [-200, 876, 0], "material": "wood", "pieces": [{ "shape": "box", "size": [20, 290.5, 9], "pos": [0, 8.75, 0] }] },
       { "id": "S5-1", "label": "5", "name": "short slat", "size": [20, 308, 9], "pos": [-150, 876, 0], "material": "wood", "pieces": [{ "shape": "box", "size": [20, 290.5, 9], "pos": [0, 8.75, 0] }] },
       { "id": "S5-2", "label": "5", "name": "short slat", "size": [20, 308, 9], "pos": [-100, 876, 0], "material": "wood", "pieces": [{ "shape": "box", "size": [20, 290.5, 9], "pos": [0, 8.75, 0] }] },
@@ -37,6 +50,7 @@
         ],
         "tools": ["hammer"],
         "pose": "+z",
+        "turn": 3.1416,
         "warnings": ["floor"]
       },
       {
@@ -48,13 +62,15 @@
           { "kind": "bolt", "count": 1, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[250, 12, 0]], "dir": [-1, 0, 0], "on": "U2", "mate": "R4" }
         ],
         "tools": ["allen"],
-        "pose": "+z"
+        "pose": "+z",
+        "turn": 3.1416
       },
       {
         "title": "Lay the long slats across the bottom rail",
         "detail": "Set each slat into its slot in the rail.",
         "add": ["S6-0", "S6-1", "S6-2", "S6-3", "S6-4", "S6-5", "S6-6", "S6-7", "S6-8"],
-        "pose": "+z"
+        "pose": "+z",
+        "turn": 3.1416
       },
       {
         "title": "Fit the middle rail",
@@ -65,12 +81,14 @@
           { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[250, 681.5, 0], [250, 727.5, 0]], "dir": [-1, 0, 0], "on": "U2", "mate": "R3" }
         ],
         "tools": ["allen"],
-        "pose": "+z"
+        "pose": "+z",
+        "turn": 3.1416
       },
       {
         "title": "Lay the short slats above the middle rail",
         "add": ["S5-0", "S5-1", "S5-2", "S5-3", "S5-4", "S5-5", "S5-6", "S5-7", "S5-8"],
-        "pose": "+z"
+        "pose": "+z",
+        "turn": 3.1416
       },
       {
         "title": "Fit the top rail",
@@ -81,7 +99,8 @@
           { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[250, 1042, 0], [250, 1088, 0]], "dir": [-1, 0, 0], "on": "U2", "mate": "R2" }
         ],
         "tools": ["allen"],
-        "pose": "+z"
+        "pose": "+z",
+        "turn": 3.1416
       },
       {
         "title": "Tap in the round dowels as hooks",
@@ -91,7 +110,8 @@
           { "kind": "dowel", "count": 4, "len": 60, "dia": 12, "name": "round wooden dowel", "on": "R3", "dir": [0, -0.7071, -0.7071], "at": [[-138, 695, 2.8], [-46, 695, 2.8], [46, 695, 2.8], [138, 695, 2.8]] }
         ],
         "tools": ["hammer"],
-        "pose": "+z"
+        "pose": "+z",
+        "turn": 3.1416
       },
       {
         "title": "Fix the top two points to the wall",
@@ -108,8 +128,8 @@
         "title": "Fix the bottom two points to the wall",
         "detail": "Mark the two low points through the bottom rail. Swing the bottom of the rack out from the wall on its top screws, drill and tap the plugs into the wall, then swing it back and drive the screws through the rail into the plugs. Wall plugs and screws are not included.",
         "fix": [
-          { "kind": "plug", "count": 2, "name": "wall plug", "on": "R4", "dir": [0, 0, -1], "at": [[-190, 35, -14], [190, 35, -14]] },
-          { "kind": "screw", "count": 2, "name": "wall screw", "on": "R4", "dir": [0, 0, -1], "at": [[-190, 35, 10], [190, 35, 10]] }
+          { "kind": "plug", "count": 2, "name": "wall plug", "on": "R4", "dir": [0, 0, -1], "at": [[-184, 35, -14], [184, 35, -14]] },
+          { "kind": "screw", "count": 2, "name": "wall screw", "on": "R4", "dir": [0, 0, -1], "at": [[-184, 35, 10], [184, 35, 10]] }
         ],
         "tools": ["pencil", "drill", "hammer"],
         "pose": "+y",

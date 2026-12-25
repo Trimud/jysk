@@ -177,6 +177,9 @@ export interface CustomPart {
   rot?: Vec3; // radians, when it doesn't sit square (a leaning back, a splayed leg); size is before turning
   pieces?: PartPiece[]; // drawn as these boxes and cylinders (positions from pos) instead of one box of size
   extra?: boolean; // not in the box (a mattress, the wall)
+  // holes the manual draws in it that no fitting drills by itself (a slat's slot, a screw's hole coming out the far
+  // side): points in the finished product (mm) on the face `n` points out of, each a ring of radius r or a slot of size
+  holes?: { at: Vec3[]; n: Vec3; r?: number; size?: Vec3 }[];
 }
 
 export interface CustomFix {
@@ -205,6 +208,7 @@ export interface CustomStep {
   tools?: ToolId[];
   people?: 1 | 2;
   pose?: Pose;
+  turn?: number; // radians the view turns round the piece, to see it from the side the manual draws it from
   warnings?: WarnId[];
   from?: Record<string, Vec3>; // part id -> offset it arrives from (mm), when the guess isn't right
   wait?: string[]; // parts that take fittings in this step but are joined in a later one: shown beside the build until then
@@ -418,7 +422,7 @@ export interface PartItem {
   states: PartState[];
   holes: Hole[];
   pencil?: { step: number; a: Vec3; b: Vec3 }[]; // pencil lines drawn on it from that step on (its own frame, mm, on its surface)
-  grooves?: { a: Vec3; b: Vec3 }[]; // the outline of the groove or rebate cut for a hardboard panel (plan/grooves.ts), always shown
+  grooves?: { a: Vec3; b: Vec3 }[]; // the outline of the groove or rebate cut for a hardboard panel (plan/grooves.ts) or of a recipe's slots, always shown
 }
 
 export interface HwItem {
