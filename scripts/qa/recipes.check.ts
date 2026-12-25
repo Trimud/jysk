@@ -33,7 +33,8 @@ assert.equal(rail.grooves?.length, 9 * 4, "nine slots, four lines each");
 assert.ok(rail.grooves!.every((g) => Math.abs(g.a[1] - 35.35) < 0.01 && Math.abs(g.b[1] - 35.35) < 0.01), "the slots are on the rail's top edge");
 assert.equal(rail.holes.filter((h) => h.n[2] === 1 && h.r === 5.5).length, 2, "two wall screw holes in the front face");
 // EGTVED p11, p12: the middle and top rails come in along the uprights, not through them; p14: the rack hangs on the two
-// wall screws, so it stands off the wall until they are in, then the whole of it comes onto them
+// wall screws, so it starts that step off the wall and the whole of it comes onto them once they are in. Before it, the rack lies on the
+// floor: an offset there would float it
 for (const label of ["2", "3"]) {
   const it = rack.items.find((i): i is PartItem => i.kind === "part" && rack.parts.find((t) => t.id === i.ref)?.label === label)!;
   assert.ok(it.states[0].from![1] > 0 && !it.states[0].from![0], `rail ${label} comes in from the top end`);
@@ -43,6 +44,6 @@ for (const i of rack.items) {
   if (i.kind !== "part") continue;
   const hung = i.states.at(-1)!;
   assert.ok(hung.step === 7 && hung.delay > lastScrew, `${i.key} is hung after the wall screws`);
-  assert.ok(i.states.slice(0, -1).every((x) => x.pos[2] - hung.pos[2] === 160), `${i.key} is off the wall until then`);
+  assert.ok(i.states.every((x) => x.pos[2] - i.final.pos[2] === (x.step === 7 && x !== hung ? 160 : 0)), `${i.key} is off the wall only while the screws go in`);
 }
 console.log("recipes check: ok");

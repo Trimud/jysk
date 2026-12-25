@@ -342,14 +342,6 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
     return unit(k, Math.sign(ways[0][k]) * Math.hypot(...off));
   };
 
-  // a piece hung on its wall screws is made off the wall, every part by the same offset, until the step that hangs it
-  const hangAt = steps.findIndex((x) => x.hang);
-  const show = (n: Node, si: number, from: Vec3) => {
-    if (si >= hangAt) return b.add(n.key, from);
-    const f = b.partItem(n.key).final;
-    b.stage(n.key, add(f.pos, steps[hangAt].hang!), f.rot, from);
-  };
-
   steps.forEach((st, si) => {
     const adds = (st.add ?? []).map((id) => nodes.get(id)).filter((n): n is Node => !!n && !isPlaced(n));
     // a screw in a wall step is the wall screw, not in the box, unless the recipe says it is
@@ -403,12 +395,17 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
       },
       () => {
         if (st.hang) {
+          // the whole piece starts this step off the wall, and comes onto its screws once they are in
+          b.stagger(0);
+          for (const n of placed) {
+            const f = b.partItem(n.key).final;
+            b.stage(n.key, add(f.pos, st.hang), f.rot);
+          }
           for (const f of fixes) {
             b.fits(defFor(f), (f.at ?? []).map((at) => ({ at, dir: f.dir ?? [0, 0, -1] })), 0.2);
             b.then(0.1);
           }
           b.then(0.1);
-          b.stagger(0);
           for (const n of placed) b.add(n.key);
           return;
         }
@@ -451,11 +448,11 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
             const off = arrive(n, [...placed, ...inStep], st.from?.[n.id]);
             if (toWait.includes(n)) {
               const it = b.partItem(n.key);
-              b.stage(n.key, add(beside(n, off, ctx), si < hangAt ? steps[hangAt].hang! : [0, 0, 0]), it.final.rot, off);
+              b.stage(n.key, beside(n, off, ctx), it.final.rot, off);
               aside.add(n);
               waiting.push(n);
             } else {
-              show(n, si, off);
+              b.add(n.key, off);
               inStep.push(n);
             }
           }
@@ -470,7 +467,7 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
 
         b.stagger(adds.length > 3 ? 0.18 : 0.26);
         for (const n of adds) {
-          show(n, si, arrive(n, [...placed, ...inStep], st.from?.[n.id]));
+          b.add(n.key, arrive(n, [...placed, ...inStep], st.from?.[n.id]));
           inStep.push(n);
         }
         if (adds.length) b.then(0.12);
