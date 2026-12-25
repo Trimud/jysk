@@ -9,6 +9,8 @@
         { "at": [[225, 12, 0], [225, 681.5, 0], [225, 727.5, 0], [225, 1042, 0], [225, 1088, 0]], "n": [-1, 0, 0], "r": 2.5 }
       ] },
       { "id": "R2", "label": "2", "name": "top rail", "size": [450, 70, 20], "pos": [0, 1065, 0], "material": "wood", "holes": [
+        { "at": [[-160, 1062, -10], [160, 1062, -10]], "n": [0, 0, -1], "r": 5.2 },
+        { "at": [[-160, 1072, -10], [160, 1072, -10]], "n": [0, 0, -1], "r": 2.5 },
         { "at": [[-200, 1030, 0], [-150, 1030, 0], [-100, 1030, 0], [-50, 1030, 0], [0, 1030, 0], [50, 1030, 0], [100, 1030, 0], [150, 1030, 0], [200, 1030, 0]], "n": [0, -1, 0], "size": [20, 0, 9] }
       ] },
       { "id": "R3", "label": "3", "name": "middle rail", "size": [450, 70, 20], "pos": [0, 704.5, 0], "material": "wood", "holes": [
@@ -76,6 +78,7 @@
         "title": "Fit the middle rail",
         "detail": "Set it onto the top ends of the long slats, then drive two screws through each upright from outside into its ends.",
         "add": ["R3"],
+        "from": { "R3": [0, 300, 0] },
         "fix": [
           { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[-250, 681.5, 0], [-250, 727.5, 0]], "dir": [1, 0, 0], "on": "U1", "mate": "R3" },
           { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[250, 681.5, 0], [250, 727.5, 0]], "dir": [-1, 0, 0], "on": "U2", "mate": "R3" }
@@ -94,6 +97,7 @@
         "title": "Fit the top rail",
         "detail": "Set it onto the top ends of the short slats, then drive two screws through each upright from outside into its ends.",
         "add": ["R2"],
+        "from": { "R2": [0, 300, 0] },
         "fix": [
           { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[-250, 1042, 0], [-250, 1088, 0]], "dir": [1, 0, 0], "on": "U1", "mate": "R2" },
           { "kind": "bolt", "count": 2, "len": 50, "dia": 5, "flush": true, "name": "connector screw", "at": [[250, 1042, 0], [250, 1088, 0]], "dir": [-1, 0, 0], "on": "U2", "mate": "R2" }
@@ -114,15 +118,16 @@
         "turn": 3.1416
       },
       {
-        "title": "Fix the top two points to the wall",
-        "detail": "Hold the rack against the wall, level it and mark the two top points through the top rail. Move it away, drill and tap the plugs into the wall, then put it back and drive the screws through the rail into the plugs. Wall plugs and screws are not included.",
+        "title": "Hang the rack on two wall screws",
+        "detail": "Hold the rack level against the wall and mark where the two keyholes in the back of the top rail go. Take it away, drill and tap in the plugs, and drive in the screws until their heads stand out about 3 mm. Hang the keyholes over the screw heads and let the rack drop onto them. Wall plugs and screws are not included.",
         "fix": [
-          { "kind": "plug", "count": 2, "name": "wall plug", "on": "R2", "dir": [0, 0, -1], "at": [[-190, 1085, -14], [190, 1085, -14]] },
-          { "kind": "screw", "count": 2, "name": "wall screw", "on": "R2", "dir": [0, 0, -1], "at": [[-190, 1085, 10], [190, 1085, 10]] }
+          { "kind": "plug", "count": 2, "name": "wall plug", "dir": [0, 0, -1], "at": [[-160, 1072, -13], [160, 1072, -13]] },
+          { "kind": "screw", "count": 2, "name": "wall screw", "dir": [0, 0, -1], "at": [[-160, 1072, -7], [160, 1072, -7]] }
         ],
         "tools": ["level", "pencil", "drill", "hammer"],
         "pose": "+y",
-        "wall": true
+        "wall": true,
+        "hang": [0, 10, 160]
       },
       {
         "title": "Fix the bottom two points to the wall",

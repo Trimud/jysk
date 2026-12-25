@@ -1,6 +1,6 @@
 // wallAway self-check: node --no-warnings --import ./scripts/voice/register.mjs scripts/qa/wallaway.check.ts
 // Every wall step with plugs: the piece stands aside unless nothing is in front of the plugs (a board hung on plugs
-// put in first: MOLLERUP, HADSTEN, KETTINGE's first step); it swings out when it already hangs on earlier wall screws.
+// put in first: EGTVED, MOLLERUP, HADSTEN, KETTINGE's first step); it swings out when it already hangs on earlier wall screws.
 import assert from "node:assert";
 import { PRODUCTS, catalogSpec } from "@/lib/catalog";
 import { withRecipe } from "@/lib/recipes";
@@ -30,7 +30,7 @@ for (const { slug } of PRODUCTS) {
     }
   });
 }
-assert.deepStrictEqual(still.sort(), ["coat-rack-mollerup-5-hooks-bamboo#1", "wall-hook-hadsten-pack-5#1", "wall-panel-kettinge-160x90-natural#1", "wall-panel-kettinge-200x90-natural#1"]);
+assert.deepStrictEqual(still.sort(), ["coat-rack-egtved-9-hooks-bamboo#7", "coat-rack-mollerup-5-hooks-bamboo#1", "wall-hook-hadsten-pack-5#1", "wall-panel-kettinge-160x90-natural#1", "wall-panel-kettinge-200x90-natural#1"]);
 // a piece already hanging on earlier wall screws swings out about them; the rest slide off the wall
 assert.deepStrictEqual(swing.sort(), ["coat-rack-egtved-9-hooks-bamboo#8", "wall-panel-kettinge-160x90-natural#2", "wall-panel-kettinge-200x90-natural#2"]);
 assert(moves >= 150, `only ${moves} wall steps move`);

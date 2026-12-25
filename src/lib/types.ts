@@ -216,6 +216,9 @@ export interface CustomStep {
   kind?: StepKind;
   check?: "square";
   wall?: boolean;
+  // the piece hangs on this step's wall screws (keyholes in its back): made off the wall by this much (mm) until then,
+  // the step's fittings (each with `at`) go into the bare wall, then the whole piece comes onto them
+  hang?: Vec3;
 }
 
 export interface CustomParams {
