@@ -1,0 +1,212 @@
+{
+  "1": {
+    "ok": true,
+    "key": "1twidoa",
+    "at": "2026-12-25T23:57:52.163Z"
+  },
+  "2": {
+    "ok": true,
+    "key": "19q305q",
+    "at": "2026-12-25T23:57:57.384Z"
+  },
+  "3": {
+    "ok": true,
+    "key": "ll5o9w",
+    "at": "2026-12-25T23:58:00.207Z"
+  },
+  "4": {
+    "ok": true,
+    "key": "1uv2jyp",
+    "at": "2026-12-25T23:58:05.800Z"
+  },
+  "5": {
+    "ok": true,
+    "key": "yfwfev",
+    "at": "2026-12-25T23:58:18.260Z"
+  },
+  "6": {
+    "ok": true,
+    "key": "at6dve",
+    "at": "2026-12-25T23:58:26.589Z"
+  },
+  "7": {
+    "ok": true,
+    "key": "fg5clx",
+    "at": "2026-12-25T23:58:33.221Z"
+  },
+  "8": {
+    "ok": true,
+    "key": "13vficv",
+    "at": "2026-12-25T23:58:37.941Z"
+  },
+  "9": {
+    "ok": false,
+    "note": "NOT SURE IF THE SPACERS ARE MATCHIG, please check.",
+    "key": "n5szzv",
+    "at": "2026-12-25T23:59:49.332Z",
+    "view": {
+      "az": 0,
+      "el": 0,
+      "t": 4.08
+    }
+  },
+  "10": {
+    "ok": true,
+    "key": "19mib87",
+    "at": "2026-12-26T00:00:17.429Z"
+  },
+  "11": {
+    "ok": true,
+    "key": "1mwhlxu",
+    "at": "2026-12-26T00:00:23.980Z"
+  },
+  "12": {
+    "ok": false,
+    "note": "Almost matches, it's just that in the manual the rails are turned on one side and second whole is above",
+    "key": "2b5li7",
+    "at": "2026-12-26T00:02:11.546Z",
+    "view": {
+      "az": -2.19,
+      "el": -0.1,
+      "t": 1.55
+    }
+  },
+  "13": {
+    "ok": true,
+    "key": "g49xtd",
+    "at": "2026-12-26T00:02:24.209Z"
+  },
+  "14": {
+    "ok": true,
+    "key": "1qu27lk",
+    "at": "2026-12-26T00:02:35.359Z"
+  },
+  "15": {
+    "ok": true,
+    "key": "1q95g1w",
+    "at": "2026-12-26T00:03:01.047Z"
+  },
+  "16": {
+    "ok": true,
+    "key": "vhr8q0",
+    "at": "2026-12-26T00:03:11.862Z"
+  },
+  "17": {
+    "ok": true,
+    "key": "4progj",
+    "at": "2026-12-26T00:03:17.251Z"
+  },
+  "18": {
+    "ok": true,
+    "key": "1dygl23",
+    "at": "2026-12-26T00:03:25.418Z"
+  },
+  "19": {
+    "ok": true,
+    "key": "or1rrs",
+    "at": "2026-12-26T00:03:33.169Z"
+  },
+  "20": {
+    "ok": true,
+    "key": "1qt3rxv",
+    "at": "2026-12-26T00:04:04.143Z"
+  },
+  "21": {
+    "ok": true,
+    "key": "1dh2wpx",
+    "at": "2026-12-26T00:04:13.507Z"
+  },
+  "22": {
+    "ok": true,
+    "key": "xm1qmy",
+    "at": "2026-12-26T00:04:22.509Z"
+  },
+  "23": {
+    "ok": true,
+    "key": "1euz6p2",
+    "at": "2026-12-26T00:04:35.395Z"
+  },
+  "24": {
+    "ok": true,
+    "key": "v72l59",
+    "at": "2026-12-26T00:04:45.093Z"
+  },
+  "25": {
+    "ok": true,
+    "key": "pfzbtx",
+    "at": "2026-12-26T00:04:52.864Z"
+  },
+  "26": {
+    "ok": true,
+    "key": "893bb3",
+    "at": "2026-12-26T00:04:59.273Z"
+  },
+  "27": {
+    "ok": true,
+    "key": "1s1z8w3",
+    "at": "2026-12-26T00:05:10.767Z"
+  },
+  "28": {
+    "ok": true,
+    "key": "e3wwbg",
+    "at": "2026-12-26T00:05:18.318Z"
+  },
+  "29": {
+    "ok": true,
+    "key": "1hda3z",
+    "at": "2026-12-26T00:05:27.318Z"
+  },
+  "30": {
+    "ok": true,
+    "key": "1gouky5",
+    "at": "2026-12-26T00:05:30.177Z"
+  },
+  "31": {
+    "ok": true,
+    "key": "3j3onx",
+    "at": "2026-12-26T00:05:51.231Z"
+  },
+  "32": {
+    "ok": false,
+    "note": "The cut out line should be facing the drawer bottom, now I see it on the putside",
+    "key": "d9t447",
+    "at": "2026-12-26T00:07:05.029Z",
+    "view": {
+      "az": 0,
+      "el": 0,
+      "t": 2.05
+    }
+  },
+  "33": {
+    "ok": true,
+    "key": "lh6lkl",
+    "at": "2026-12-26T00:07:15.200Z"
+  },
+  "34": {
+    "ok": true,
+    "key": "1nlaox8",
+    "at": "2026-12-26T00:07:19.258Z"
+  },
+  "35": {
+    "ok": false,
+    "note": "There's visible difference in the animation of all elements.",
+    "key": "jsy66d",
+    "at": "2026-12-26T00:08:13.203Z",
+    "view": {
+      "az": 0,
+      "el": 0,
+      "t": 2.2
+    }
+  },
+  "36": {
+    "ok": false,
+    "note": "There's nothing showing the load elements",
+    "key": "108jbqb",
+    "at": "2026-12-26T00:08:43.498Z",
+    "view": {
+      "az": 0,
+      "el": 0,
+      "t": 0.6
+    }
+  }
+}

@@ -379,7 +379,7 @@ function blind(b: PlanBuilder, s: ProductSpec) {
   let middle: string | undefined;
   // it carries the drawer's runner, so it only reaches down as far as the drawer
   const midH = bandH + 30;
-  if (drawer) middle = b.place(b.part("Middle panel", [t, midH, D - 4]), [xL + t / 2, H - t - midH / 2, -2]);
+  if (drawer) middle = b.place(b.part("Middle panel", [t, midH, f.inner().d]), [xL + t / 2, H - t - midH / 2, f.inner().z]);
 
   // the pull-out: a rail screwed to the bottom, a post, and two wire baskets that swing out through the door
   let fitting: string | undefined;
@@ -436,7 +436,6 @@ function blind(b: PlanBuilder, s: ProductSpec) {
   f.otherSide();
   f.cams();
   f.plinthStep();
-  f.backSteps();
   f.standUp();
 
   if (middle) {

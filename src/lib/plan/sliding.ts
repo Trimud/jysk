@@ -25,7 +25,6 @@ export function buildSliding(b: PlanBuilder, s: ProductSpec) {
   f.otherSide();
   f.cams();
   f.plinthStep();
-  f.backSteps();
   f.standUp();
 
   // shelves sit behind the tracks, so they're a little shallower than the carcass

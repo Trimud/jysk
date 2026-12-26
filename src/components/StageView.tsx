@@ -12,6 +12,8 @@ export interface StageHandle {
   seek(t: number): void;
   progress(): { t: number; end: number } | null;
   openAll(open: boolean): void;
+  /** how far the visitor has turned the view (radians), and where the step's motion is (s) */
+  view(): { az: number; el: number; t: number } | undefined;
 }
 
 export default function StageView({
@@ -87,6 +89,7 @@ export default function StageView({
         seek: (v) => s?.seek(v),
         progress: () => s?.progress ?? null,
         openAll: (v) => s?.openAll(v),
+        view: () => (s ? { az: s.userAz, el: s.userEl, t: s.progress.t } : undefined),
       });
     });
     return () => {

@@ -101,7 +101,6 @@ export function buildMixed(b: PlanBuilder, s: ProductSpec) {
   f.otherSide();
   f.cams();
   f.plinthStep();
-  f.backSteps();
   f.standUp();
 
   /* ---------- shelves and clothes rail behind the doors ---------- */

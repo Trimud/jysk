@@ -14,6 +14,8 @@ This version has breaking changes: APIs, conventions and file structure may diff
 Claude Code auto-memory is off for this repo. Project memory lives in the `gbrain` MCP server (`https://brain.a-z.house`), pages under `jysk/memory/`; `jysk/memory/index` lists every one with a one-line hook. `.mcp.json` connects it with the `mac-jysk` API key from the `GBRAIN_JYSK_TOKEN` env var (kept in the macOS Keychain, exported from `~/.zshrc`; the key file is `/docker/gbrain/tokens/mac-jysk.token` on the brain host).
 
 - Before working in an area, `search` or `recall` the brain for its gotchas, past corrections and conventions. If a search comes back thin, try a second phrasing before concluding nothing is recorded.
+  - Enforced: `.claude/hooks/gbrain-first.mjs` (PreToolUse) denies the main thread's first tool call each session until a `mcp__gbrain__*` tool has run. It fails open after 3 denials, and it skips subagents and remote sessions.
+  - Subagents don't get the gate and many can't reach gbrain, so put the relevant memories in every subagent brief.
 - Save a user correction, a confirmed approach or a non-obvious fact with `remember` (`fact`, `provenance` with the date, `entity: "jysk"`). Don't save what the code, this file or git history already records.
 - Never write memory files under `~/.claude/projects/`.
 - If the `gbrain` tools aren't available (Codex, cloud sessions), say so and carry on without memory.

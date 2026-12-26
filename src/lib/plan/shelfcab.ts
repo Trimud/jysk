@@ -38,7 +38,6 @@ export function buildShelfCab(b: PlanBuilder, s: ProductSpec) {
   f.otherSide();
   f.cams();
   f.plinthStep();
-  f.backSteps();
   f.standUp();
 
   b.step(

@@ -1,6 +1,6 @@
 import type { CustomFix, CustomPart, CustomStep, HwKind, PartMaterial, Pose, ProductSpec, StepKind, ToolId, Vec3, WarnId } from "../types";
 import { HW, PlanBuilder, type FitOpts, type HwDef } from "./builder";
-import { POSE_EULER, rotate, unrotate } from "./math";
+import { add, POSE_EULER, rotate, toLocal, unrotate } from "./math";
 
 /**
  * Builds a guide from a product someone scanned from their own manual.
@@ -191,6 +191,8 @@ function defFor(f: CustomFix, thick?: number): HwDef {
         return HW.hook;
       case "plug":
         return HW.plug;
+      case "screw":
+        return f.included === false ? HW.wallScrew : HW.screwM;
       case "connector":
         return HW.connector;
       case "castor":
@@ -205,9 +207,9 @@ function defFor(f: CustomFix, thick?: number): HwDef {
         return HW.screwM;
     }
   })();
-  const len = f.len && f.len > 2 && f.len < 400 ? Math.round(f.len) : base.kind === "screw" && thick ? Math.round(Math.min(70, Math.max(14, thick + 16)) / 2) * 2 : base.len;
+  const len = f.len && f.len > 2 && f.len < 400 ? Math.round(f.len) : base.kind === "screw" && !base.notIncluded && thick ? Math.round(Math.min(70, Math.max(14, thick + 16)) / 2) * 2 : base.len;
   const dia = f.dia && f.dia > 0.8 && f.dia < 60 ? Math.round(f.dia * 10) / 10 : base.dia;
-  return { ...base, len, dia, ...(f.name ? { name: f.name } : {}), ...(f.included ? { notIncluded: false } : {}) };
+  return { ...base, len, dia, ...(f.name ? { name: f.name } : {}), ...(f.included ? { notIncluded: false } : {}), ...(f.flush ? { flush: true } : {}) };
 }
 
 function inferMaterial(p: CustomPart): PartMaterial {
@@ -261,6 +263,19 @@ const TOOLS_OF: Partial<Record<HwKind, ToolId>> = {
   nut: "allen",
 };
 
+/** A slot's four edges on the face `n` (along an axis) points out of, a hair proud of it as a hole's ring is. */
+function slotLines(at: Vec3, n: Vec3, size: Vec3, oval?: boolean): [Vec3, Vec3][] {
+  const [u, v] = AXES.filter((k) => k !== major(n));
+  const corner = (i: number, j: number): Vec3 => {
+    const p = at.map((c, k) => c + n[k] * 0.35) as Vec3;
+    p[u] += (i * size[u]) / 2;
+    p[v] += (j * size[v]) / 2;
+    return p;
+  };
+  const c = oval ? Array.from({ length: 16 }, (_, i) => corner(Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8))) : [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+  return c.map((p, i) => [p, c[(i + 1) % c.length]]);
+}
+
 export function buildCustom(b: PlanBuilder, s: ProductSpec) {
   const c = s.custom;
   if (!c || !c.parts.length) throw new Error("no parts");
@@ -291,6 +306,11 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
     const rot: Vec3 = turned ? p.rot! : rod ? (p.size[0] >= p.size[2] ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0]) : [0, 0, 0];
     const key = b.place(ref, p.pos, rot);
     nodes.set(p.id, { id: p.id, part: p, key, box: boxOf(p) });
+    for (const h of p.holes ?? [])
+      for (const at of h.at) {
+        if (h.r) b.hole(key, at, h.n, h.r);
+        if (h.size) (b.partItem(key).grooves ??= []).push(...slotLines(at, h.n, h.size, h.oval).map(([a, z]) => ({ a: toLocal(a, p.pos, rot), b: toLocal(z, p.pos, rot) })));
+      }
   }
 
   const placed: Node[] = [];
@@ -324,7 +344,11 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
 
   steps.forEach((st, si) => {
     const adds = (st.add ?? []).map((id) => nodes.get(id)).filter((n): n is Node => !!n && !isPlaced(n));
-    const fixes = (st.fix ?? []).filter((f) => f.count > 0 || f.at?.length).slice(0, 24);
+    // a screw in a wall step is the wall screw, not in the box, unless the recipe says it is
+    const fixes = (st.fix ?? [])
+      .filter((f) => f.count > 0 || f.at?.length)
+      .slice(0, 24)
+      .map((f) => (st.wall && f.kind === "screw" && f.included === undefined ? { ...f, included: false } : f));
     const nextPose = st.pose ?? pose;
     const turned = nextPose !== pose;
     pose = nextPose;
@@ -340,13 +364,14 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
             : "flip"
           : "general");
     const tools = new Set<ToolId>(st.tools ?? []);
+    const wall = st.wall ?? fixes.some((f) => f.kind === "bracket" || f.kind === "strap");
     for (const f of fixes) {
       const t = TOOLS_OF[f.kind];
-      // hex bolts tightened with the spanner: a step that names the spanner doesn't also need the Allen key
-      if (t && !(t === "allen" && tools.has("wrench"))) tools.add(t);
+      // hex bolts tightened with the spanner: a step that names the spanner doesn't also need the Allen key;
+      // a bracket fitted to the piece, not yet to the wall, needs no drill
+      if (t && !(t === "allen" && tools.has("wrench")) && !(t === "drill" && !wall)) tools.add(t);
     }
     const warnings = new Set<WarnId>(st.warnings ?? []);
-    const wall = st.wall ?? fixes.some((f) => f.kind === "bracket" || f.kind === "strap");
     if (wall) {
       warnings.add("wall");
       tools.add("pencil");
@@ -361,6 +386,8 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
         tools: [...tools],
         people: st.people ?? 1,
         pose,
+        ...(st.turn ? { turn: st.turn } : {}),
+        ...(st.page ? { page: st.page } : {}),
         kind,
         wall,
         repeat: st.repeat,
@@ -368,6 +395,21 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
         warnings: [...warnings].slice(0, 3),
       },
       () => {
+        if (st.hang) {
+          // the whole piece starts this step off the wall, and comes onto its screws once they are in
+          b.stagger(0);
+          for (const n of placed) {
+            const f = b.partItem(n.key).final;
+            b.stage(n.key, add(f.pos, st.hang), f.rot);
+          }
+          for (const f of fixes) {
+            b.fits(defFor(f), (f.at ?? []).map((at) => ({ at, dir: f.dir ?? [0, 0, -1] })), 0.2);
+            b.then(0.1);
+          }
+          b.then(0.1);
+          for (const n of placed) b.add(n.key);
+          return;
+        }
         const targets = new Set(fixes.flatMap((f) => f.to ?? []));
         const hits = (x: Node, y: Node) => !targets.size || targets.has(x.id) || targets.has(y.id);
         const pairs = (pool: Node[], keep: (x: Node, y: Node) => boolean) => {

@@ -59,8 +59,7 @@ function withRail(b: PlanBuilder, s: ProductSpec, p: ShelfParams) {
   f.join(lying ? 1 : two);
   f.otherSide(lying ? 1 : two);
   f.cams();
-  if (p.back) f.backSteps();
-  if (p.back || lying) f.standUp();
+  f.standUp();
   b.step(
     {
       title: "Add the shelf pins and the low shelf",
@@ -113,8 +112,7 @@ function withBox(b: PlanBuilder, s: ProductSpec, p: ShelfParams) {
   f.join(lying ? 1 : two);
   f.otherSide(lying ? 1 : two);
   f.cams();
-  if (p.back) f.backSteps();
-  if (p.back || lying) f.standUp();
+  f.standUp();
   f.shelves(p.shelves);
   const bw = W - 2 * t - 30, bh = U - CASTOR_H - 25, bd = D - 30;
   const boxT = b.part("Storage box", [bw, bh, bd]);
@@ -166,8 +164,7 @@ function bookcase(b: PlanBuilder, s: ProductSpec, p: ShelfParams) {
   f.otherSide(lying ? 1 : two);
   f.cams();
   f.plinthStep();
-  if (p.back) f.backSteps();
-  if (p.back || lying) f.standUp();
+  f.standUp();
   f.shelves(p.shelves);
   if (s.shelf?.wall) f.hang();
   else if (H >= 900) f.anchor();

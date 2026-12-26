@@ -1673,6 +1673,13 @@ input[type="range"] {
 .step-meta .eyebrow {
   margin: 0;
 }
+/* the step's "Consult the manual" chip, a size down */
+.chip.manual-link {
+  margin-top: 10px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
 .time-pill {
   display: inline-flex;
   align-items: center;
@@ -2097,7 +2104,8 @@ input[type="range"] {
   background: var(--brand);
   color: #fff;
 }
-.match textarea {
+.match textarea,
+.match input {
   width: 100%;
   resize: none;
   border: 0;
@@ -2109,7 +2117,8 @@ input[type="range"] {
   color: var(--ink);
   outline: none;
 }
-.match textarea:focus {
+.match textarea:focus,
+.match input:focus {
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 .match .btn.primary.small {

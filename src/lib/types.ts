@@ -177,6 +177,10 @@ export interface CustomPart {
   rot?: Vec3; // radians, when it doesn't sit square (a leaning back, a splayed leg); size is before turning
   pieces?: PartPiece[]; // drawn as these boxes and cylinders (positions from pos) instead of one box of size
   extra?: boolean; // not in the box (a mattress, the wall)
+  // holes the manual draws in it that no fitting drills by itself (a slat's slot, a screw's hole coming out the far
+  // side): points in the finished product (mm) on the face `n` points out of, each a ring of radius r, a slot of size,
+  // or (`oval`) the oval of that size a slanted hole leaves
+  holes?: { at: Vec3[]; n: Vec3; r?: number; size?: Vec3; oval?: boolean }[];
 }
 
 export interface CustomFix {
@@ -194,6 +198,7 @@ export interface CustomFix {
   on?: string;
   mate?: string;
   twist?: number; // radians about the way it goes in (an angle bracket's tab lying flat)
+  flush?: boolean; // a bolt whose head sinks level with the surface (a connector screw)
 }
 
 export interface CustomStep {
@@ -204,6 +209,8 @@ export interface CustomStep {
   tools?: ToolId[];
   people?: 1 | 2;
   pose?: Pose;
+  turn?: number; // radians the view turns round the piece, to see it from the side the manual draws it from
+  page?: number; // the manual page it is drawn on
   warnings?: WarnId[];
   from?: Record<string, Vec3>; // part id -> offset it arrives from (mm), when the guess isn't right
   wait?: string[]; // parts that take fittings in this step but are joined in a later one: shown beside the build until then
@@ -211,6 +218,9 @@ export interface CustomStep {
   kind?: StepKind;
   check?: "square";
   wall?: boolean;
+  // the piece hangs on this step's wall screws (keyholes in its back): it starts the step off the wall by this much (mm),
+  // the step's fittings (each with `at`) go into the bare wall, then the whole piece comes onto them
+  hang?: Vec3;
 }
 
 export interface CustomParams {
@@ -255,12 +265,20 @@ export interface ProductSpec {
   source: "catalog" | "ai" | "guess" | "scan";
   slug?: string;
   manual?: string; // the maker's own assembly manual (PDF)
+  manualPages?: Record<string, number[]>; // the manual's page for each step, per layout (src/data/manual-pages.ts), only this guide's, set by the server
   colours?: Colour[]; // every colour this guide covers
   variants?: { label: string; slug: string }[];
   siblings?: { label: string; slug: string }[];
   row?: { n: number; join?: boolean; of?: string; slide?: number; units?: RowUnit[] }; // several identical units side by side, built one after another, with sliding doors across them all
   layout?: string; // the manual's either/or layouts to build (Plan.layouts), their ids joined by commas ("C,R"); each choice's first when unset
+  recipe?: { verified?: RecipeVerified; sized?: true }; // drawn from its recipe (src/data/recipes, `custom`): approximate until verified; sized: its `size` is the manual's printed one
 }
+
+/** The models that write and check recipes (the same ids as scripts/manuals/types.ts ModelId). */
+export type ModelId = "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
+
+/** A recipe checked against its manual: parity passed and the drawing looked alike (visual, 0 to 1). */
+export type RecipeVerified = { at: string; model: ModelId; parity: true; visual: number; reviewer?: string };
 
 /** One frame of a row whose frames aren't all alike, or of a corner: its own size and parameters, and where it stands. */
 export interface RowUnit {
@@ -361,10 +379,10 @@ export type HwKind =
  *  a collar part-way along), an open-topped cup (a clothes rail holder) or a cap over a bolt head, a shelf support (an L
  *  plate on a pin, a small clip on its ledge), a castor on a screwed plate, a cross dowel barrel nut, a cam housing, a
  *  grub screw, a leg cup (a flange plate and its socket), an adjustable leg (a shaft with a disc at its foot), a bolt with
- *  a low domed button head; a saddle spacer is a block hollowed at its end round a post. */
+ *  a low domed button head; a push latch (a body with a spring plunger at its end, on a flange screwed under a top); a saddle spacer is a block hollowed at its end round a post. */
 export type HwForm =
   | "pull" | "countersunk" | "saddle" | "split" | "collar" | "acorn" | "square" | "sleeve" | "channel" | "omega" | "under"
-  | "double" | "cup" | "support" | "plate" | "cross" | "housing" | "grub" | "flange" | "disc" | "button" | "euro";
+  | "double" | "cup" | "support" | "plate" | "cross" | "housing" | "grub" | "flange" | "disc" | "button" | "euro" | "latch";
 
 export interface HwType {
   id: string;
@@ -409,6 +427,7 @@ export interface PartItem {
   states: PartState[];
   holes: Hole[];
   pencil?: { step: number; a: Vec3; b: Vec3 }[]; // pencil lines drawn on it from that step on (its own frame, mm, on its surface)
+  grooves?: { a: Vec3; b: Vec3 }[]; // the outline of the groove or rebate cut for a hardboard panel (plan/grooves.ts) or of a recipe's slots, always shown
 }
 
 export interface HwItem {
@@ -546,6 +565,9 @@ export interface Plan {
    * differently, unless one `leaves` something out (the manual's "without the door"), then it has fewer.
    */
   layouts?: { step: number; pick: string; options: LayoutOption[] }[];
-  /** A catalog product no family draws from its manual yet: a typical build of its kind, labelled approximate. */
-  approximate?: boolean;
+  /**
+   * A catalog guide not yet checked against JYSK's manual, labelled approximate: "typical" when no family or recipe
+   * draws it from the manual (a typical build of its kind), "unchecked" when it comes from a recipe not yet verified.
+   */
+  approximate?: "typical" | "unchecked";
 }
