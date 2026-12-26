@@ -13,17 +13,23 @@ import Thumb from "../Thumb";
 import { dims } from "./PartsPanel";
 import { getPref, setPref } from "@/lib/store";
 
+/** The manual page a step is drawn on, in the picked layout; undefined when the guide isn't drawn from the manual. */
+export function manualPage(plan: Plan, index: number) {
+  const { slug, layout, manualPages } = plan.spec;
+  // the picked layout's pages (qa:manual keys each option apart: "slug@R"), else the manual's first layout's
+  const keys = [...(layout?.split(",") ?? []).map((id) => `${slug}@${id}`), slug ?? ""];
+  return keys.map((k) => manualPages?.[k]).find(Boolean)?.[index];
+}
+
 /**
  * JYSK's own manual for this step, opened on their site at the page the step is drawn on (a guide drawn from the manual,
  * qa:manual's src/data/manual-pages.ts, handed over by the page as spec.manualPages), or at its start. The browser's
  * PDF viewer zooms it; we never copy its pages.
  */
 function ManualLink({ plan, index }: Readonly<{ plan: Plan; index: number }>) {
-  const { manual, slug, layout, manualPages } = plan.spec;
+  const { manual } = plan.spec;
   if (!manual) return null;
-  // the picked layout's pages (qa:manual keys each option apart: "slug@R"), else the manual's first layout's
-  const keys = [...(layout?.split(",") ?? []).map((id) => `${slug}@${id}`), slug ?? ""];
-  const page = keys.map((k) => manualPages?.[k]).find(Boolean)?.[index];
+  const page = manualPage(plan, index);
   return (
     <a className="chip ghost manual-link" href={page ? `${manual}#page=${page}` : manual} target="_blank" rel="noopener noreferrer">
       <IDoc size={15} />

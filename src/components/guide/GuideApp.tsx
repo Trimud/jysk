@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -38,6 +39,9 @@ import KeyModal, { type KeyTrouble, type KeyWhy } from "../KeyModal";
 import { decodeSpec } from "@/lib/scan/share";
 import { track } from "@vercel/analytics";
 import { AI_ENABLED, SCAN_ENABLED } from "@/lib/site";
+
+// dev only: the manual page beside each step (/dev/compare); left out of the production bundle
+const ManualDock = process.env.NODE_ENV === "development" ? dynamic(() => import("./ManualDock"), { ssr: false }) : null;
 
 type Via = "catalog" | "ai" | "guess" | "scan";
 
@@ -387,6 +391,7 @@ function Guide({ plan, slug, via, ai, startStep, onOwnSteps, crumbs, onLayout }:
   const togglePause = useCallback(() => setPausedIn(paused ? null : here), [paused, here]);
   const [slow, setSlow] = useState(false);
   const [xray, setXray] = useState(false);
+  const [compare, setCompare] = useState(() => !!ManualDock && typeof window !== "undefined" && (/[?&]compare\b/.test(location.search) || getPref("compare", false)));
   const [anyOpen, setAnyOpen] = useState(false);
   // the colour shown on the panels until another is picked: white when the product comes in it (plain white, else white
   // with a second tone, "White+Natural"), otherwise the product's first (its page's own)
@@ -798,6 +803,8 @@ function Guide({ plan, slug, via, ai, startStep, onOwnSteps, crumbs, onLayout }:
   const highlight = hl ?? (hover3d ? [hover3d] : null);
   const cur = steps[step];
   const contents = phase === "steps" ? stepContents(plan, step) : null;
+  const canCompare = !!ManualDock && mounted && phase === "steps" && !!plan.spec.manual && !!plan.spec.slug;
+  const dock = ManualDock && canCompare && compare && <ManualDock plan={plan} step={step} stage={stage} onStep={(i) => go("steps", i, i < step ? -1 : 1)} />;
 
   const jump = (p: Phase) => {
     if (p === "steps") go("steps", Math.min(maxStep, steps.length - 1), PHASES.indexOf(p) >= PHASES.indexOf(phase) ? 1 : -1);
@@ -816,6 +823,18 @@ function Guide({ plan, slug, via, ai, startStep, onOwnSteps, crumbs, onLayout }:
         </div>
         <Stepper phase={phase} step={step} total={steps.length} reached={reached} onJump={jump} />
         <div className="tb-actions">
+          {canCompare && (
+            <button
+              className={"pill-btn" + (compare ? " on" : "")}
+              onClick={() => {
+                setCompare(!compare);
+                setPref("compare", !compare);
+              }}
+              aria-pressed={compare}
+            >
+              Compare
+            </button>
+          )}
           {phase === "steps" && (
             <button className="icon-btn" onClick={() => setOverview(true)} aria-label="All steps" data-tip="All steps">
               <IGrid />
@@ -846,7 +865,8 @@ function Guide({ plan, slug, via, ai, startStep, onOwnSteps, crumbs, onLayout }:
         </div>
       </header>
 
-      <main className="guide-main">
+      <main className="guide-main" style={dock ? { gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr) 340px" } : undefined}>
+        {dock}
         <section className="sheet" aria-label="Assembly drawing">
           <StageView
             plan={plan}

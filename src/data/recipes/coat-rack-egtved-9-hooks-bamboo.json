@@ -9,11 +9,13 @@
         { "at": [[225, 12, 0], [225, 681.5, 0], [225, 727.5, 0], [225, 1042, 0], [225, 1088, 0]], "n": [-1, 0, 0], "r": 2.5 }
       ] },
       { "id": "R2", "label": "2", "name": "top rail", "size": [450, 70, 20], "pos": [0, 1065, 0], "material": "wood", "holes": [
+        { "at": [[-188.5, 1058.4, 10], [-94.3, 1058.4, 10], [0, 1058.4, 10], [94.3, 1058.4, 10], [188.5, 1058.4, 10]], "n": [0, 0, 1], "size": [12, 17, 0], "oval": true },
         { "at": [[-160, 1062, -10], [160, 1062, -10]], "n": [0, 0, -1], "r": 5.2 },
         { "at": [[-160, 1072, -10], [160, 1072, -10]], "n": [0, 0, -1], "r": 2.5 },
         { "at": [[-200, 1030, 0], [-150, 1030, 0], [-100, 1030, 0], [-50, 1030, 0], [0, 1030, 0], [50, 1030, 0], [100, 1030, 0], [150, 1030, 0], [200, 1030, 0]], "n": [0, -1, 0], "size": [20, 0, 9] }
       ] },
       { "id": "R3", "label": "3", "name": "middle rail", "size": [450, 70, 20], "pos": [0, 704.5, 0], "material": "wood", "holes": [
+        { "at": [[-141.4, 697.9, 10], [-47.1, 697.9, 10], [47.1, 697.9, 10], [141.4, 697.9, 10]], "n": [0, 0, 1], "size": [12, 17, 0], "oval": true },
         { "at": [[-200, 669.5, 0], [-150, 669.5, 0], [-100, 669.5, 0], [-50, 669.5, 0], [0, 669.5, 0], [50, 669.5, 0], [100, 669.5, 0], [150, 669.5, 0], [200, 669.5, 0]], "n": [0, -1, 0], "size": [20, 0, 9] },
         { "at": [[-200, 739.5, 0], [-150, 739.5, 0], [-100, 739.5, 0], [-50, 739.5, 0], [0, 739.5, 0], [50, 739.5, 0], [100, 739.5, 0], [150, 739.5, 0], [200, 739.5, 0]], "n": [0, 1, 0], "size": [20, 0, 9] }
       ] },
@@ -44,6 +46,7 @@
     "steps": [
       {
         "title": "Tap the fluted dowels into the bottom rail",
+        "page": 10,
         "detail": "Two dowels, one at each end of the rail.",
         "add": ["R4"],
         "fix": [
@@ -57,6 +60,7 @@
       },
       {
         "title": "Screw the uprights onto the bottom rail",
+        "page": 10,
         "detail": "Drive one screw through each upright from outside into the end of the rail, with the hex key.",
         "add": ["U1", "U2"],
         "fix": [
@@ -69,6 +73,7 @@
       },
       {
         "title": "Lay the long slats across the bottom rail",
+        "page": 11,
         "detail": "Set each slat into its slot in the rail.",
         "add": ["S6-0", "S6-1", "S6-2", "S6-3", "S6-4", "S6-5", "S6-6", "S6-7", "S6-8"],
         "pose": "+z",
@@ -76,6 +81,7 @@
       },
       {
         "title": "Fit the middle rail",
+        "page": 11,
         "detail": "Set it onto the top ends of the long slats, then drive two screws through each upright from outside into its ends.",
         "add": ["R3"],
         "from": { "R3": [0, 300, 0] },
@@ -89,12 +95,14 @@
       },
       {
         "title": "Lay the short slats above the middle rail",
+        "page": 12,
         "add": ["S5-0", "S5-1", "S5-2", "S5-3", "S5-4", "S5-5", "S5-6", "S5-7", "S5-8"],
         "pose": "+z",
         "turn": 3.1416
       },
       {
         "title": "Fit the top rail",
+        "page": 12,
         "detail": "Set it onto the top ends of the short slats, then drive two screws through each upright from outside into its ends.",
         "add": ["R2"],
         "from": { "R2": [0, 300, 0] },
@@ -108,10 +116,11 @@
       },
       {
         "title": "Tap in the round dowels as hooks",
+        "page": 13,
         "detail": "Five go into the top rail and four into the middle rail.",
         "fix": [
-          { "kind": "dowel", "count": 5, "len": 60, "dia": 12, "name": "round wooden dowel", "on": "R2", "dir": [0, -0.7071, -0.7071], "at": [[-190, 1055.5, 2.8], [-95, 1055.5, 2.8], [0, 1055.5, 2.8], [95, 1055.5, 2.8], [190, 1055.5, 2.8]] },
-          { "kind": "dowel", "count": 4, "len": 60, "dia": 12, "name": "round wooden dowel", "on": "R3", "dir": [0, -0.7071, -0.7071], "at": [[-138, 695, 2.8], [-46, 695, 2.8], [46, 695, 2.8], [138, 695, 2.8]] }
+          { "kind": "dowel", "count": 5, "len": 60, "dia": 12, "name": "round wooden dowel", "on": "R2", "dir": [0, -0.7071, -0.7071], "at": [[-188.5, 1051.2, 2.8], [-94.3, 1051.2, 2.8], [0, 1051.2, 2.8], [94.3, 1051.2, 2.8], [188.5, 1051.2, 2.8]] },
+          { "kind": "dowel", "count": 4, "len": 60, "dia": 12, "name": "round wooden dowel", "on": "R3", "dir": [0, -0.7071, -0.7071], "at": [[-141.4, 690.7, 2.8], [-47.1, 690.7, 2.8], [47.1, 690.7, 2.8], [141.4, 690.7, 2.8]] }
         ],
         "tools": ["hammer"],
         "pose": "+z",
@@ -119,6 +128,7 @@
       },
       {
         "title": "Hang the rack on two wall screws",
+        "page": 14,
         "detail": "Hold the rack level against the wall and mark where the two keyholes in the back of the top rail go. Take it away, drill and tap in the plugs, and drive in the screws until their heads stand out about 3 mm. Hang the keyholes over the screw heads and let the rack drop onto them. Wall plugs and screws are not included.",
         "fix": [
           { "kind": "plug", "count": 2, "name": "wall plug", "dir": [0, 0, -1], "at": [[-160, 1072, -13], [160, 1072, -13]] },
@@ -131,6 +141,7 @@
       },
       {
         "title": "Fix the bottom two points to the wall",
+        "page": 15,
         "detail": "Mark the two low points through the bottom rail. Swing the bottom of the rack out from the wall on its top screws, drill and tap the plugs into the wall, then swing it back and drive the screws through the rail into the plugs. Wall plugs and screws are not included.",
         "fix": [
           { "kind": "plug", "count": 2, "name": "wall plug", "on": "R4", "dir": [0, 0, -1], "at": [[-184, 35, -14], [184, 35, -14]] },
@@ -142,6 +153,7 @@
       },
       {
         "title": "Check that it sits level and firm",
+        "page": 16,
         "detail": "Check with the level that the rack hangs straight, and that it sits firm against the wall.",
         "pose": "+y",
         "check": "square"

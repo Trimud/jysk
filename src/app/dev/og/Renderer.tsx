@@ -17,7 +17,7 @@ declare global {
     __info?: (slug: string) => { family: string; steps: number; opens: number } | null;
     __callouts?: (slug: string, w: number, h: number, notes?: boolean, stepped?: boolean) => Promise<ReturnType<Stage["calloutLayout"]>[] | null>;
     __compare?: (ref: string, url: string, min: number) => Promise<{ changed: number; diff: string | null }>;
-    __live?: (slug: string, w: number, h: number, index: number, at?: number) => Promise<boolean>;
+    __live?: (slug: string, w: number, h: number, index: number, at?: number, turn?: number) => Promise<number>;
   }
 }
 
@@ -96,12 +96,17 @@ export default function Renderer() {
     };
     // a step as the guide shows it at the end of its animation, zoom circles and all, for scripts/qa/manual.ts to
     // screenshot: an instant step draws its circles fully in, so two frames are enough (the first lays them out).
-    // `at`: held at that moment (s) instead, after the frames a wall step's wall takes to fade in
-    window.__live = async (slug, w, h, index, at) => {
+    // `at`: held at that moment (s) instead, after the frames a wall step's wall takes to fade in; `turn`: seen from that
+    // far round (radians). Gives how long the step runs (s), 0 when there's no such guide
+    window.__live = async (slug, w, h, index, at, turn) => {
       const plan = planOf(slug);
-      if (!plan) return false;
+      if (!plan) return 0;
       const stage = await liveStage(plan, w, h);
       stage.setMode({ kind: "step", index }, { instant: true });
+      if (turn) {
+        stage.autoReset = false;
+        stage.userAz = turn;
+      }
       stage.setPaused(at !== undefined);
       if (at !== undefined) stage.seek(at);
       await new Promise<void>((done) => {
@@ -109,7 +114,7 @@ export default function Renderer() {
         const frame = () => (++n >= (at === undefined ? 2 : 40) ? done() : requestAnimationFrame(frame));
         requestAnimationFrame(frame);
       });
-      return true;
+      return stage.stepEnd;
     };
     // how many pixels of two drawings differ, and when at least `min` do, the difference: changed pixels in red over a
     // faint copy of the second (scripts/qa/snapshots.mjs)

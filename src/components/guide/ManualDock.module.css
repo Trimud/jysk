@@ -1,0 +1,13 @@
+/* dev only: the manual page beside the drawing (ManualDock) */
+.dock { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; background: var(--paper); border-radius: var(--r-xl); box-shadow: var(--shadow-1); overflow: hidden; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 14px; }
+.bar button { min-width: 30px; min-height: 30px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; }
+.bar button[aria-current] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.bar button.ok, .ok { background: #cfeed8; }
+.bar button.wrong, .wrong { background: #ffd2cc; }
+.bar button.changed { background: #ffe9b0; }
+.page { overflow: auto; text-align: center; border-block: 1px solid var(--line); }
+.page img { max-width: 100%; max-height: 100%; cursor: zoom-in; }
+.page.big img { max-width: none; max-height: none; cursor: zoom-out; }
+.bar textarea + button { margin-left: auto; } /* clear of Next's dev badge, bottom left */
+.bar textarea { flex: 1 1 100%; min-height: 52px; padding: 8px; border: 1px solid var(--line-2); border-radius: 8px; font: inherit; }

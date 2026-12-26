@@ -264,7 +264,7 @@ const TOOLS_OF: Partial<Record<HwKind, ToolId>> = {
 };
 
 /** A slot's four edges on the face `n` (along an axis) points out of, a hair proud of it as a hole's ring is. */
-function slotLines(at: Vec3, n: Vec3, size: Vec3): [Vec3, Vec3][] {
+function slotLines(at: Vec3, n: Vec3, size: Vec3, oval?: boolean): [Vec3, Vec3][] {
   const [u, v] = AXES.filter((k) => k !== major(n));
   const corner = (i: number, j: number): Vec3 => {
     const p = at.map((c, k) => c + n[k] * 0.35) as Vec3;
@@ -272,8 +272,8 @@ function slotLines(at: Vec3, n: Vec3, size: Vec3): [Vec3, Vec3][] {
     p[v] += (j * size[v]) / 2;
     return p;
   };
-  const c = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
-  return c.map((p, i) => [p, c[(i + 1) % 4]]);
+  const c = oval ? Array.from({ length: 16 }, (_, i) => corner(Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8))) : [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+  return c.map((p, i) => [p, c[(i + 1) % c.length]]);
 }
 
 export function buildCustom(b: PlanBuilder, s: ProductSpec) {
@@ -309,7 +309,7 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
     for (const h of p.holes ?? [])
       for (const at of h.at) {
         if (h.r) b.hole(key, at, h.n, h.r);
-        if (h.size) (b.partItem(key).grooves ??= []).push(...slotLines(at, h.n, h.size).map(([a, z]) => ({ a: toLocal(a, p.pos, rot), b: toLocal(z, p.pos, rot) })));
+        if (h.size) (b.partItem(key).grooves ??= []).push(...slotLines(at, h.n, h.size, h.oval).map(([a, z]) => ({ a: toLocal(a, p.pos, rot), b: toLocal(z, p.pos, rot) })));
       }
   }
 
@@ -387,6 +387,7 @@ export function buildCustom(b: PlanBuilder, s: ProductSpec) {
         people: st.people ?? 1,
         pose,
         ...(st.turn ? { turn: st.turn } : {}),
+        ...(st.page ? { page: st.page } : {}),
         kind,
         wall,
         repeat: st.repeat,

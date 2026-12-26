@@ -39,6 +39,11 @@ for (const label of ["2", "3"]) {
   const it = rack.items.find((i): i is PartItem => i.kind === "part" && rack.parts.find((t) => t.id === i.ref)?.label === label)!;
   assert.ok(it.states[0].from![1] > 0 && !it.states[0].from![0], `rail ${label} comes in from the top end`);
 }
+// p9, p11, p12: the hook holes are drawn in the rails from the step each comes in, before their hooks (16 lines an oval)
+for (const [label, holes] of [["2", 5], ["3", 4]] as const) {
+  const it = rack.items.find((i): i is PartItem => i.kind === "part" && rack.parts.find((t) => t.id === i.ref)?.label === label)!;
+  assert.equal(it.grooves!.filter((g) => Math.abs(g.a[2] - 10.35) < 0.01 && Math.abs(g.b[2] - 10.35) < 0.01).length, holes * 16, `rail ${label} shows its hook holes`);
+}
 const lastScrew = Math.max(...rack.items.flatMap((i) => (i.kind === "hw" && i.step === 7 ? [i.delay] : [])));
 for (const i of rack.items) {
   if (i.kind !== "part") continue;

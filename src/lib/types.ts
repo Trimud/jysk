@@ -178,8 +178,9 @@ export interface CustomPart {
   pieces?: PartPiece[]; // drawn as these boxes and cylinders (positions from pos) instead of one box of size
   extra?: boolean; // not in the box (a mattress, the wall)
   // holes the manual draws in it that no fitting drills by itself (a slat's slot, a screw's hole coming out the far
-  // side): points in the finished product (mm) on the face `n` points out of, each a ring of radius r or a slot of size
-  holes?: { at: Vec3[]; n: Vec3; r?: number; size?: Vec3 }[];
+  // side): points in the finished product (mm) on the face `n` points out of, each a ring of radius r, a slot of size,
+  // or (`oval`) the oval of that size a slanted hole leaves
+  holes?: { at: Vec3[]; n: Vec3; r?: number; size?: Vec3; oval?: boolean }[];
 }
 
 export interface CustomFix {
@@ -209,6 +210,7 @@ export interface CustomStep {
   people?: 1 | 2;
   pose?: Pose;
   turn?: number; // radians the view turns round the piece, to see it from the side the manual draws it from
+  page?: number; // the manual page it is drawn on
   warnings?: WarnId[];
   from?: Record<string, Vec3>; // part id -> offset it arrives from (mm), when the guess isn't right
   wait?: string[]; // parts that take fittings in this step but are joined in a later one: shown beside the build until then

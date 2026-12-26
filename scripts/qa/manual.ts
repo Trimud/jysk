@@ -10,8 +10,8 @@
  * Then pairs each manual step (found by its big step number) with a guide step, in order and by their fittings, fails
  * each pair whose fittings differ (fittings not included, like wall plugs, aside), and with the dev server (QA_BASE or
  * --base) and Playwright (PLAYWRIGHT_FROM) draws each pair into .qa/manual/<slug>/pairs/NN.png: the manual's step cut
- * from its page beside the guide's step as the app shows it, zoom circles and all, for the visual pass (the manual-check
- * skill). .qa/manual/<slug>/index.html shows them all.
+ * from its page beside the guide's step as the app shows it, zoom circles and all, then partway through and from behind,
+ * for the visual pass (the manual-check skill). .qa/manual/<slug>/index.html shows them all.
  * The pages are JYSK's drawings: they stay in .qa (git ignores it), never in src or public. A manual with no text layer
  * (a scan) fails, but its pages are still drawn.
  * ponytail: the legend is the page naming the most fittings, plus the page after it when that one only adds new letters,
@@ -466,7 +466,8 @@ let chosen = false; // past the first choosing step: the manual's steps no guide
 for (const p of pairs) {
   if (p.g !== undefined && chooser.has(p.g)) chosen = true;
   const a = p.m?.fits ?? [], b = p.g !== undefined ? boxFits[p.g] : [];
-  const differ = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
+  // no step numbers read: there's no fitting box to hold the guide's against
+  const differ = !msteps.length ? [] : [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
   if (differ.length && !(chosen && p.g === undefined)) bad++;
   // ponytail: the one lettered tool JYSK boxes hold is the allen key
   const allen = p.g !== undefined && plan.steps[p.g].tools.includes("allen");
@@ -516,11 +517,19 @@ if (live) await live.page.setViewportSize({ width: SW + 50, height: SH + 50 });
 const files: string[] = [];
 const sent = new Set<number>(); // pages whose picture the browser already holds
 for (const [i, p] of (live ? rows : []).entries()) {
-  let shot: string | null = null;
+  // the step once it has settled, zoom circles in; then what that one view can't show: how things come in (partway
+  // through), and the faces turned away (from the far side)
+  const shots: string[] = [];
   if (p.g !== undefined) {
-    // resolves once the step has settled, zoom circles in
-    await live!.page.evaluate(([s, w, h, k]: [string, number, number, number]) => window.__live!(s, w, h, k), [slug, SW, SH, p.g]);
-    shot = "data:image/png;base64," + (await live!.page.locator("#live").screenshot()).toString("base64");
+    const draw = async (at?: number, turn?: number, k = 1) => {
+      const end = await live!.page.evaluate(([s, w, h, i, at, turn]: [string, number, number, number, number | undefined, number | undefined]) => window.__live!(s, w, h, i, at, turn), [slug, SW * k, SH * k, p.g!, at, turn]);
+      shots.push("data:image/png;base64," + (await live!.page.locator("#live").screenshot()).toString("base64"));
+      return end;
+    };
+    const end = await draw();
+    // drawn at the half size they're shown at: the software renderer's time goes by the pixel
+    await draw(end * 0.35, undefined, 0.5);
+    await draw(undefined, Math.PI, 0.5);
   }
   const f = p.m && pageFile.get(p.m.page);
   // the page picture goes over once, then the browser keeps it by page number
@@ -528,14 +537,14 @@ for (const [i, p] of (live ? rows : []).entries()) {
   if (f) sent.add(p.m!.page);
   const pg = f ? { page: p.m!.page, url, y0: p.m!.y0, y1: p.m!.y1, height: tsv(p.m!.page).height } : null; // pt, from the top
   const picture = await live!.page.evaluate(
-    async ({ pg, shot, title, SH }: { pg: { page: number; url: string | null; y0: number; y1: number; height: number } | null; shot: string | null; title: string; SH: number }) => {
+    async ({ pg, shots, title, SH }: { pg: { page: number; url: string | null; y0: number; y1: number; height: number } | null; shots: string[]; title: string; SH: number }) => {
       const load = (src: string) => new Promise<HTMLImageElement>((r, no) => Object.assign(new Image(), { onload(this: HTMLImageElement) { r(this); }, onerror: () => no(new Error("a picture didn't load")), src }));
       const pages = ((window as unknown as { __pages?: Map<number, Promise<HTMLImageElement>> }).__pages ??= new Map());
       if (pg?.url) pages.set(pg.page, load(pg.url));
-      const [a, b] = await Promise.all([pg ? pages.get(pg.page)! : null, shot ? load(shot) : null]);
+      const [a, b, ...more] = await Promise.all([pg ? pages.get(pg.page)! : null, ...shots.map(load)]);
       const k = a ? a.height / pg!.height : 0, y = a ? pg!.y0 * k : 0, h = a ? (pg!.y1 - pg!.y0) * k : 1;
       const aw = a ? Math.min((a.width * SH) / h, a.width * 2) : 0;
-      const c = Object.assign(document.createElement("canvas"), { width: Math.round(aw + (b ? b.width : 0)) || 10, height: SH + 30 });
+      const c = Object.assign(document.createElement("canvas"), { width: Math.round(aw + (b ? b.width * 1.5 : 0)) || 10, height: SH + 30 });
       const x = c.getContext("2d")!;
       x.fillStyle = "#fff";
       x.fillRect(0, 0, c.width, c.height);
@@ -544,9 +553,14 @@ for (const [i, p] of (live ? rows : []).entries()) {
       x.fillText(title, 8, 20);
       if (a) x.drawImage(a, 0, y, a.width, h, 0, 30, aw, (h * aw) / a.width);
       if (b) x.drawImage(b, aw, 30, b.width, SH);
+      // the two others at half size, one above the other
+      more.forEach((s, i) => {
+        x.drawImage(s!, aw + b!.width, 30 + (i * SH) / 2, b!.width / 2, SH / 2);
+        x.fillText(["partway", "from behind"][i], aw + b!.width + 8, 50 + (i * SH) / 2);
+      });
       return c.toDataURL("image/png");
     },
-    { pg, shot, title: label(p), SH },
+    { pg, shots, title: label(p), SH },
   );
   const name = `${String(i + 1).padStart(2, "0")}.png`;
   writeFileSync(`${pairDir}/${name}`, png(picture));
